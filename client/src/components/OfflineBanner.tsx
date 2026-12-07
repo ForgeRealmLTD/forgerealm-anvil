@@ -28,7 +28,7 @@ export default function OfflineBanner() {
     };
   }, []);
 
-  // Periodically retry while there's pending work — handles the case where
+  // Periodically retry while there's pending work, handles the case where
   // the browser thinks we're online but the server is still unreachable.
   useEffect(() => {
     if (pending === 0) return;
@@ -59,20 +59,20 @@ export default function OfflineBanner() {
   return (
     <div className="fixed top-0 left-0 right-0 z-[60] flex justify-center pointer-events-none">
       <div
-        className={`mt-2 mx-2 px-3 py-1.5 rounded-full text-xs font-medium pointer-events-auto flex items-center gap-2 backdrop-blur-md border ${
+        className={`mt-2 mx-2 px-4 h-9 rounded-full text-sm font-semibold pointer-events-auto flex items-center gap-2 bg-ink-700 shadow-float border ${
           online
-            ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-            : 'bg-red-500/15 border-red-500/40 text-red-300'
+            ? 'border-gold/50 text-gold-light'
+            : 'border-red-400/60 text-red-200'
         }`}
       >
         <span
-          className={`w-1.5 h-1.5 rounded-full ${
-            online ? 'bg-amber-400' : 'bg-red-400 animate-pulse'
+          className={`w-2 h-2 rounded-full ${
+            online ? 'bg-gold' : 'bg-red-400 animate-pulse'
           }`}
         />
         {online
           ? `${pending} change${pending === 1 ? '' : 's'} pending sync`
-          : `Offline${pending > 0 ? ` · ${pending} queued` : ''}`}
+          : `Offline${pending > 0 ? `, ${pending} queued` : ''}`}
         {online && pending > 0 && (
           <button
             onClick={handleSync}

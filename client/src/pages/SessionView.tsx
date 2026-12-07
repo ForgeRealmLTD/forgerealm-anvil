@@ -11,6 +11,9 @@ import PageTransition from '../components/PageTransition';
 import HomeButton from '../components/HomeButton';
 import StallComparison from '../components/StallComparison';
 import PendingAllocator from '../components/PendingAllocator';
+import AnimatedNumber from '../components/ui/AnimatedNumber';
+import SaleStrike, { type Strike } from '../components/ui/SaleStrike';
+import { spring } from '../components/ui/motion';
 
 export default function SessionView() {
   const { id } = useParams<{ id: string }>();
@@ -30,6 +33,7 @@ export default function SessionView() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [cartPayment, setCartPayment] = useState<'cash' | 'card'>('cash');
   const [checkoutRecording, setCheckoutRecording] = useState(false);
+  const [strike, setStrike] = useState<Strike | null>(null);
   const [editingSale, setEditingSale] = useState<string | null>(null);
   const [editQty, setEditQty] = useState(1);
   const [editPrice, setEditPrice] = useState('');
@@ -95,7 +99,7 @@ export default function SessionView() {
     }
   }, [id, mapGlobalStock]);
 
-  // 5s poll while the session is open. The server is the source of truth —
+  // 5s poll while the session is open. The server is the source of truth , 
   // each poll re-fetches session stats, sales, and shared stock so two clients
   // (me & Tobi, even on different stalls) converge within 5s of either
   // recording a sale. Polling pauses when the tab is hidden and fires
@@ -150,7 +154,7 @@ export default function SessionView() {
     return blocks;
   }, [sales]);
 
-  // Cart helpers. Stock counts are informational only — a sale is never
+  // Cart helpers. Stock counts are informational only, a sale is never
   // blocked by them, so you can always sell an item even when it reads as
   // sold out (the count just goes negative and can be reconciled later).
   const addToCart = (p: Product) => {
@@ -209,7 +213,7 @@ export default function SessionView() {
 
   const checkout = async () => {
     if (!id || checkoutRecording) return;
-    // Skip any lines left at zero — only non-zero quantities post.
+    // Skip any lines left at zero, only non-zero quantities post.
     const entries = Object.entries(cart).filter(([, item]) => item.quantity !== 0);
     if (entries.length === 0) return;
     setCheckoutRecording(true);
@@ -265,6 +269,7 @@ export default function SessionView() {
       setCart({});
       setQtyDrafts({});
       setShowCheckout(false);
+      setStrike({ amount: totalRevenue, key: Date.now() });
       setCartPayment('cash');
       refreshSessions();
     } catch {
@@ -354,7 +359,7 @@ export default function SessionView() {
           },
         };
       });
-      // Update stock sold count locally — split the unit adjustment between
+      // Update stock sold count locally, split the unit adjustment between
       // the old product (decrement) and new product (increment) if changed.
       const oldProductId = sale.product_id;
       const newProductId = productChanged ? editProductId : sale.product_id;
@@ -442,7 +447,7 @@ export default function SessionView() {
     setGroupBusy(true);
     try {
       if (target.group_id) {
-        // Target already belongs to a group — join it.
+        // Target already belongs to a group, join it.
         await apiPatch(`/sessions/${id}`, { group_id: target.group_id });
       } else {
         await apiPost('/groups', {
@@ -573,47 +578,44 @@ export default function SessionView() {
 
         {/* Session Header */}
         <motion.div
-          className="flex items-start justify-between mb-8"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          className="flex items-start justify-between mb-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
         >
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-white">{session.name}</h1>
-              <button onClick={openEditSession} className="text-gray-600 hover:text-gold transition-colors duration-200" title="Edit session details">
+            <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1">
+              <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white leading-tight">{session.name}</h1>
+              <button onClick={openEditSession} className="w-9 h-9 flex items-center justify-center rounded-key text-gray-500 hover:text-white hover:bg-white/5" title="Edit session details" aria-label="Edit session details">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
               </button>
               {isActive && (
-                <motion.span
-                  className="text-xs bg-green-500/10 text-green-400 px-2.5 py-0.5 rounded-full border border-green-500/20"
-                  animate={{ boxShadow: ['0 0 0 rgba(74,222,128,0)', '0 0 12px rgba(74,222,128,0.15)', '0 0 0 rgba(74,222,128,0)'] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-green-300 bg-green-400/10 px-2.5 py-1 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
                   Live
-                </motion.span>
+                </span>
               )}
             </div>
-            <p className="text-gray-500 text-sm mt-1">
-              {session.location && `${session.location} \u00b7 `}
+            <p className="text-gray-400 text-sm mt-1.5">
+              {session.location && `${session.location}, `}
               {new Date(session.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
             </p>
             {session.group_id && (
-              <p className="text-xs mt-1.5 flex items-center gap-1.5 flex-wrap">
-                <span className="text-gold/90 bg-gold/10 border border-gold/20 px-2 py-0.5 rounded-full font-medium">
+              <p className="text-xs mt-2.5 flex items-center gap-2 flex-wrap">
+                <span className="text-ice bg-cobalt/25 px-2.5 py-1 rounded-full font-semibold">
                   {session.group_name || 'Grouped'}
                 </span>
                 {groupSiblings.length > 0 && (
-                  <span className="text-gray-500">
+                  <span className="text-gray-400">
                     with{' '}
                     {groupSiblings.map((s, i) => (
                       <span key={s.id}>
                         {i > 0 && ', '}
                         <button
                           onClick={() => navigate(`/session/${s.id}`)}
-                          className="text-gold/80 hover:text-gold hover:underline transition-colors"
+                          className="text-cobalt-light font-semibold hover:text-ice hover:underline"
                         >
                           {s.name}
                         </button>
@@ -642,7 +644,7 @@ export default function SessionView() {
         <AnimatePresence>
           {showEditSession && (
             <motion.div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              className="fixed inset-0 bg-ink-950/75 z-[70] flex items-center justify-center p-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -655,9 +657,9 @@ export default function SessionView() {
                 transition={{ duration: 0.2 }}
                 onClick={e => e.stopPropagation()}
                 onSubmit={saveSessionEdit}
-                className="card w-full max-w-md space-y-3"
+                className="glass rounded-sheet p-5 w-full max-w-md space-y-3"
               >
-                <h3 className="font-semibold text-gold text-sm">Edit Session Details</h3>
+                <h3 className="font-display text-xl font-bold text-white">Edit Session Details</h3>
                 <input
                   type="text"
                   placeholder="Session name"
@@ -683,8 +685,8 @@ export default function SessionView() {
 
                 {/* Event-day grouping: bundle stalls run on the same day at
                     different locations into one session. */}
-                <div className="border-t border-white/[0.06] pt-3 space-y-2">
-                  <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <div className="border-t border-line pt-3 space-y-2">
+                  <h4 className="text-sm font-semibold text-gray-300">
                     Event-day group
                   </h4>
                   {session.group_id ? (
@@ -707,7 +709,7 @@ export default function SessionView() {
                         </button>
                       </div>
                       {groupSiblings.length > 0 && (
-                        <p className="text-xs text-gray-600">
+                        <p className="text-xs text-gray-400">
                           Grouped with {groupSiblings.map(s => s.name).join(', ')}
                         </p>
                       )}
@@ -734,7 +736,7 @@ export default function SessionView() {
                             <option key={s.id} value={s.id}>
                               {s.name}
                               {s.group_name ? ` (in ${s.group_name})` : ''}
-                              {' · '}
+                              {', '}
                               {new Date(s.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                             </option>
                           ))}
@@ -781,58 +783,58 @@ export default function SessionView() {
           )}
         </AnimatePresence>
 
-        {/* Stats Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
-          {[
-            {
-              label: session.card_fee_applied ? 'Net Revenue' : 'Revenue',
-              value: formatCurrency(session.card_fee_applied ? netRevenue : stats.total_revenue),
-              color: 'text-gold',
-              glow: { boxShadow: '0 0 10px rgba(212, 168, 67, 0.1)' },
-            },
-            { label: 'Cash Sales', value: formatCurrency(cashRevenue), color: 'text-green-400', glow: {} },
-            { label: 'Card Sales', value: formatCurrency(cardRevenue), color: 'text-blue-400', glow: {} },
-            { label: 'Units Sold', value: String(stats.total_units), color: 'text-white', glow: {} },
-            { label: 'Sales', value: String(stats.total_sales), color: 'text-white', glow: {} },
-            { label: 'Best Seller', value: stats.best_seller || '-', color: 'text-white', glow: {}, truncate: true },
-          ].map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              className="stat-card"
-              style={stat.glow}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08, duration: 0.4 }}
-              whileHover={{ scale: 1.02, y: -2 }}
-            >
-              <p className="text-gray-500 text-xs mb-1.5 relative">{stat.label}</p>
-              <p className={`${stat.truncate ? 'text-sm' : 'text-xl'} font-bold ${stat.color} relative ${stat.truncate ? 'truncate' : ''}`}>
-                {stat.value}
-              </p>
-            </motion.div>
-          ))}
+        {/* Stats: the takings lead, the counts follow */}
+        <div className="mb-4 rounded-panel border border-line bg-ink-800/60 px-4 py-4 md:px-6 md:py-5 flex flex-col lg:flex-row lg:items-end gap-5 lg:gap-12">
+          <div className="shrink-0">
+            <p className="text-sm font-medium text-gray-400 mb-1">
+              {session.card_fee_applied ? 'Net Revenue' : 'Revenue'}
+            </p>
+            <AnimatedNumber
+              value={session.card_fee_applied ? netRevenue : stats.total_revenue}
+              format={formatCurrency}
+              className="num block text-5xl md:text-6xl text-gold leading-none"
+            />
+          </div>
+          <dl className="flex-1 grid grid-cols-2 sm:grid-cols-5 gap-x-6 gap-y-4">
+            {[
+              { label: 'Cash Sales', value: formatCurrency(cashRevenue), color: 'text-green-400' },
+              { label: 'Card Sales', value: formatCurrency(cardRevenue), color: 'text-cobalt-light' },
+              { label: 'Units Sold', value: String(stats.total_units), color: 'text-white' },
+              { label: 'Sales', value: String(stats.total_sales), color: 'text-white' },
+              { label: 'Best Seller', value: stats.best_seller || '-', color: 'text-white', text: true },
+            ].map((stat) => (
+              <div key={stat.label} className={`min-w-0 ${stat.text ? 'col-span-2 sm:col-span-1' : ''}`}>
+                <dt className="text-xs font-medium text-gray-400 mb-1">{stat.label}</dt>
+                <dd
+                  className={`${stat.text ? 'text-sm font-bold leading-snug line-clamp-2' : 'num text-xl md:text-2xl leading-none'} ${stat.color}`}
+                  title={stat.text ? stat.value : undefined}
+                >
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {/* Card Fee Info Bar */}
         <AnimatePresence>
           {session.card_fee_applied && cardRevenue > 0 && (
             <motion.div
-              className="mb-8 rounded-2xl p-3 flex items-center justify-between text-sm"
-              style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.15)' }}
+              className="mb-8 rounded-key px-4 py-3 flex items-center justify-between gap-3 text-sm bg-cobalt/10 border border-cobalt/25"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.2 }}
             >
               <div className="flex items-center gap-3">
-                <span className="text-blue-400 text-xs font-medium px-2 py-0.5 rounded-lg" style={{ background: 'rgba(59, 130, 246, 0.15)' }}>
+                <span className="text-ice text-xs font-bold px-2.5 py-1 rounded-full bg-cobalt/30 whitespace-nowrap">
                   SumUp {feeRate}%
                 </span>
-                <span className="text-gray-400">
-                  Card fees: <span className="text-red-400 font-medium">-{formatCurrency(totalCardFees)}</span>
+                <span className="text-gray-300">
+                  Card fees: <span className="text-red-300 font-bold tabular">-{formatCurrency(totalCardFees)}</span>
                 </span>
               </div>
-              <div className="text-gray-500 text-xs">
+              <div className="text-gray-400 text-xs tabular whitespace-nowrap">
                 Gross: {formatCurrency(stats.total_revenue)}
               </div>
             </motion.div>
@@ -845,7 +847,7 @@ export default function SessionView() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Column: Product Grid + Sale Form */}
           <div>
-            {/* Shared inventory — stock is global, so this is the same pool
+            {/* Shared inventory, stock is global, so this is the same pool
                 every stall (and every device) sells against, live. */}
             <motion.div
               className="card mb-6"
@@ -855,17 +857,14 @@ export default function SessionView() {
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                  </svg>
-                  <h2 className="text-white font-semibold text-sm">Shared Inventory</h2>
+                  <h2 className="font-display text-lg font-bold text-white">Shared Inventory</h2>
                 </div>
                 {tracksStock && (
-                  <span className="text-sm font-bold text-gold">{totalStockUnits}<span className="text-[11px] text-gray-500 font-normal ml-1">left</span></span>
+                  <span className="num text-xl text-white">{totalStockUnits}<span className="text-xs text-gray-400 font-medium tracking-normal ml-1.5">left</span></span>
                 )}
               </div>
 
-              <p className="text-[11px] text-gray-500 mb-3">
+              <p className="text-sm text-gray-400 mb-3">
                 {tracksStock
                   ? 'One pool across every stall. Any sale here or on another stall drops it live.'
                   : 'No stock set yet. Set your counts on the Inventory page and every stall will sell against them.'}
@@ -873,7 +872,7 @@ export default function SessionView() {
 
               <button
                 onClick={() => navigate('/inventory')}
-                className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 justify-center bg-gold/10 text-gold border border-gold/25 hover:bg-gold/20"
+                className="btn-outline w-full !py-2.5 text-sm flex items-center gap-2 justify-center"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -882,23 +881,23 @@ export default function SessionView() {
               </button>
             </motion.div>
 
-            {/* Sticky title + search bar — sits at the left-column level so
+            {/* Sticky title + search bar, sits at the left-column level so
                 it has the full column height to pin within. Pinned via inline
                 style as a belt-and-braces against any class-purge oddities. */}
             {isActive && (
               <div
                 data-sticky="tap-to-sell"
-                className="sticky top-14 md:top-0 z-20 -mx-1 px-1 pt-2 pb-3 mb-3 bg-navy/95 backdrop-blur-md border-b border-white/[0.04]"
+                className="sticky top-14 z-20 -mx-4 px-4 lg:-mx-3 lg:px-3 pt-3 pb-3 mb-3 bg-ink-900 border-b border-line"
                 style={{ position: 'sticky', zIndex: 20 }}
               >
                 <div className="flex items-center justify-between mb-2 gap-3">
-                  <h2 className="section-title text-gold">Tap to Sell</h2>
-                  <span className="text-[10px] text-gray-600">
+                  <h2 className="font-display text-lg font-bold text-white">Tap to sell</h2>
+                  <span className="text-xs text-gray-400 tabular">
                     {productSearch ? `${productMatchCount} match${productMatchCount === 1 ? '' : 'es'}` : `${products.length} products`}
                   </span>
                 </div>
                 <div className="relative">
-                  <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
                   </svg>
                   <input
@@ -906,13 +905,13 @@ export default function SessionView() {
                     value={productSearch}
                     onChange={e => setProductSearch(e.target.value)}
                     placeholder="Search products..."
-                    className="w-full !pl-9 !pr-9 text-sm"
+                    className="w-full h-11 !pl-10 !pr-10 text-[15px]"
                   />
                   {productSearch && (
                     <button
                       type="button"
                       onClick={() => setProductSearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors p-1"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-white"
                       aria-label="Clear search"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -933,10 +932,10 @@ export default function SessionView() {
                 transition={{ duration: 0.3 }}
               >
                 {Object.entries(categories).map(([cat, prods]) => (
-                  <div key={cat} className="mb-4">
-                    <p className="section-title text-gray-600 mb-2">{cat}</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {prods.map((p, i) => {
+                  <div key={cat} className="mb-5">
+                    <p className="section-title !text-gray-400 mb-2">{cat}</p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {prods.map((p) => {
                         const stock = stockMap[p.id];
                         const inCartQty = cart[p.id]?.quantity ?? 0;
                         // Stock is informational only: every product stays fully
@@ -945,30 +944,35 @@ export default function SessionView() {
                           <motion.button
                             key={p.id}
                             onClick={() => addToCart(p)}
-                            className={`card-hover text-left relative ${
-                              inCartQty > 0 ? 'ring-2 ring-gold/40' : ''
+                            className={`relative text-left rounded-2xl px-3.5 py-3 min-h-[5.25rem] flex flex-col justify-between gap-2 border ${
+                              inCartQty > 0
+                                ? 'bg-gold/[0.13] border-gold/60'
+                                : 'bg-ink-700/60 border-line hover:border-line-strong hover:bg-ink-700'
                             }`}
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: i * 0.04, duration: 0.3 }}
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.97 }}
+                            whileTap={{ scale: 0.94 }}
+                            transition={spring.pop}
                           >
                             {inCartQty > 0 && (
-                              <span className="absolute -top-1.5 -right-1.5 z-10 min-w-[20px] h-5 px-1.5 rounded-full bg-gold text-navy text-[11px] font-bold flex items-center justify-center shadow-glow-gold-sm">
+                              <motion.span
+                                key={inCartQty}
+                                initial={{ scale: 1.5 }}
+                                animate={{ scale: 1 }}
+                                transition={spring.pop}
+                                className="absolute -top-2 -right-2 z-10 min-w-[1.625rem] h-[1.625rem] px-1.5 rounded-full bg-gold text-ink-950 text-xs font-extrabold flex items-center justify-center ring-[3px] ring-ink-900"
+                              >
                                 {inCartQty}
-                              </span>
+                              </motion.span>
                             )}
-                            <p className="font-medium text-white text-sm">{p.name}</p>
-                            <div className="flex items-center justify-between">
-                              <p className="text-gold text-sm">{formatCurrency(parseFloat(String(p.default_price)))}</p>
+                            <p className="font-semibold text-white text-[15px] leading-snug">{p.name}</p>
+                            <div className="flex items-end justify-between gap-2">
+                              <p className="num text-gold text-lg leading-none">{formatCurrency(parseFloat(String(p.default_price)))}</p>
                               {stock && (
-                                <span className={`text-xs font-medium px-1.5 py-0.5 rounded-md ${
+                                <span className={`text-xs font-semibold leading-none whitespace-nowrap ${
                                   stock.remaining <= 0
-                                    ? 'bg-red-500/15 text-red-400 border border-red-500/20'
+                                    ? 'text-red-300'
                                     : stock.remaining <= 2
-                                    ? 'bg-orange-500/15 text-orange-400 border border-orange-500/20'
-                                    : 'bg-green-500/15 text-green-400 border border-green-500/20'
+                                    ? 'text-orange-300'
+                                    : 'text-gray-400'
                                 }`}>
                                   {stock.remaining <= 0 ? 'Sold out' : `${stock.remaining} left`}
                                 </span>
@@ -981,10 +985,10 @@ export default function SessionView() {
                   </div>
                 ))}
                 {products.length === 0 && (
-                  <p className="text-gray-600 text-sm">No products yet. Add some from the Products page.</p>
+                  <p className="text-gray-400 text-sm">No products yet. Add some from the Products page.</p>
                 )}
                 {products.length > 0 && productMatchCount === 0 && (
-                  <p className="text-gray-600 text-sm text-center py-6">
+                  <p className="text-gray-400 text-sm py-6">
                     No products match "{productSearch}"
                   </p>
                 )}
@@ -995,10 +999,10 @@ export default function SessionView() {
             <div className="mb-4">
               <button
                 onClick={toggleCardFee}
-                className={`w-full py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-200 flex items-center justify-between ${
+                className={`w-full min-h-[2.75rem] py-2.5 px-4 rounded-key text-sm font-semibold flex items-center justify-between ${
                   session.card_fee_applied
-                    ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-                    : 'text-gray-400 border border-white/[0.06] hover:border-blue-500/20 hover:text-blue-400'
+                    ? 'bg-cobalt/15 text-ice border border-cobalt/40'
+                    : 'text-gray-300 border border-line hover:border-cobalt-light/50 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2">
@@ -1006,10 +1010,10 @@ export default function SessionView() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                   </svg>
                   {session.card_fee_applied ? 'Card Fees Applied' : 'Apply Card Fees'}
-                  <span className="text-xs text-gray-500">({feeRate}%)</span>
+                  <span className="text-xs text-gray-400">({feeRate}%)</span>
                 </span>
                 {session.card_fee_applied && (
-                  <span className="text-xs text-gray-500">Click to remove</span>
+                  <span className="text-xs text-gray-400">Tap to remove</span>
                 )}
               </button>
             </div>
@@ -1055,7 +1059,7 @@ export default function SessionView() {
                 >
                   <p className="text-sm text-gray-300 mb-3">Are you sure you want to delete this session? This cannot be undone.</p>
                   <div className="flex gap-2">
-                    <button onClick={deleteSession} className="bg-red-500/80 hover:bg-red-500 text-white font-semibold px-4 py-2 rounded-xl flex-1 text-sm transition-colors">
+                    <button onClick={deleteSession} className="bg-red-500/85 hover:bg-red-500 text-white font-bold px-4 py-3 rounded-key flex-1 text-sm">
                       Yes, Delete
                     </button>
                     <button onClick={() => setConfirmDelete(false)} className="btn-outline flex-1 text-sm">
@@ -1071,10 +1075,11 @@ export default function SessionView() {
           <div>
             {sales.length > 0 && (
               <div>
-                <h2 className="section-title text-gray-500 mb-3">
-                  Sales Log ({sales.length})
+                <h2 className="font-display text-lg font-bold text-white mb-3 flex items-baseline gap-2">
+                  Sales log
+                  <span className="text-sm font-medium text-gray-400 tabular">{sales.length}</span>
                 </h2>
-                <div className="space-y-2">
+                <div className="rounded-panel border border-line bg-ink-800/50 divide-y divide-line overflow-hidden">
                   {(() => {
                     const renderSaleRow = (sale: Sale, opts?: { compact?: boolean }) => {
                       const compact = opts?.compact;
@@ -1083,7 +1088,7 @@ export default function SessionView() {
                         return (
                           <div className="space-y-3">
                             <div>
-                              <label className="text-xs text-gray-500 block mb-1">Product</label>
+                              <label className="text-xs font-medium text-gray-400 block mb-1">Product</label>
                               <select
                                 value={editProductId}
                                 onChange={e => setEditProductId(e.target.value)}
@@ -1091,14 +1096,14 @@ export default function SessionView() {
                               >
                                 {productsSorted.map(p => (
                                   <option key={p.id} value={p.id}>
-                                    {p.name}{p.category ? ` · ${p.category}` : ''}
+                                    {p.name}{p.category ? `, ${p.category}` : ''}
                                   </option>
                                 ))}
                               </select>
                             </div>
                             <div className="flex gap-3">
                               <div className="flex-1">
-                                <label className="text-xs text-gray-500 block mb-1">Qty</label>
+                                <label className="text-xs font-medium text-gray-400 block mb-1">Qty</label>
                                 <input
                                   type="number"
                                   value={editQty}
@@ -1108,7 +1113,7 @@ export default function SessionView() {
                                 />
                               </div>
                               <div className="flex-1">
-                                <label className="text-xs text-gray-500 block mb-1">Price</label>
+                                <label className="text-xs font-medium text-gray-400 block mb-1">Price</label>
                                 <input
                                   type="number"
                                   value={editPrice}
@@ -1120,7 +1125,7 @@ export default function SessionView() {
                               </div>
                             </div>
                             <div>
-                              <label className="text-xs text-gray-500 block mb-1">When</label>
+                              <label className="text-xs font-medium text-gray-400 block mb-1">When</label>
                               <input
                                 type="datetime-local"
                                 value={editTimestamp}
@@ -1129,15 +1134,15 @@ export default function SessionView() {
                               />
                             </div>
                             <div>
-                              <label className="text-xs text-gray-500 block mb-1">Payment</label>
+                              <label className="text-xs font-medium text-gray-400 block mb-1">Payment</label>
                               <div className="flex gap-2">
                                 <button
                                   type="button"
                                   onClick={() => setEditPayment('cash')}
-                                  className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                                  className={`flex-1 h-10 rounded-key text-sm font-bold ${
                                     editPayment === 'cash'
-                                      ? 'bg-green-500/15 text-green-400 border border-green-500/30'
-                                      : 'text-gray-400 border border-white/[0.06] hover:border-white/10'
+                                      ? 'bg-green-400 text-ink-950 border border-green-300'
+                                      : 'text-gray-300 border border-line bg-ink-700/40 hover:border-line-strong'
                                   }`}
                                 >
                                   Cash
@@ -1145,10 +1150,10 @@ export default function SessionView() {
                                 <button
                                   type="button"
                                   onClick={() => setEditPayment('card')}
-                                  className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ${
+                                  className={`flex-1 h-10 rounded-key text-sm font-bold ${
                                     editPayment === 'card'
-                                      ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30'
-                                      : 'text-gray-400 border border-white/[0.06] hover:border-white/10'
+                                      ? 'bg-cobalt text-white border border-cobalt-light'
+                                      : 'text-gray-300 border border-line bg-ink-700/40 hover:border-line-strong'
                                   }`}
                                 >
                                   Card
@@ -1156,50 +1161,48 @@ export default function SessionView() {
                               </div>
                             </div>
                             <div className="flex gap-2">
-                              <button onClick={() => saveEditSale(sale)} className="btn-gold flex-1 text-xs !py-2">Save</button>
-                              <button onClick={() => setEditingSale(null)} className="btn-outline flex-1 text-xs !py-2">Cancel</button>
+                              <button onClick={() => saveEditSale(sale)} className="btn-gold flex-1 text-sm !py-2.5">Save</button>
+                              <button onClick={() => setEditingSale(null)} className="btn-outline flex-1 text-sm !py-2.5">Cancel</button>
                             </div>
                           </div>
                         );
                       }
                       return (
-                        <div className="flex items-center justify-between group">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <p className="font-medium text-white text-sm">{sale.product_name}</p>
-                              <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md ${
-                                sale.payment_method === 'card'
-                                  ? 'bg-blue-500/15 text-blue-400 border border-blue-500/20'
-                                  : 'bg-green-500/15 text-green-400 border border-green-500/20'
+                        <div className="flex items-center justify-between gap-3 group">
+                          <div className="min-w-0">
+                            <div className="flex items-baseline gap-2">
+                              <p className="font-semibold text-white text-sm truncate">{sale.product_name}</p>
+                              <span className={`text-xs font-bold ${
+                                sale.payment_method === 'card' ? 'text-cobalt-light' : 'text-green-400'
                               }`}>
-                                {sale.payment_method === 'card' ? 'CARD' : 'CASH'}
+                                {sale.payment_method === 'card' ? 'Card' : 'Cash'}
                               </span>
                             </div>
-                            <p className="text-gray-500 text-xs">
+                            <p className="text-gray-400 text-xs mt-0.5 tabular">
                               {sale.quantity}x @ {formatCurrency(parseFloat(String(sale.price_charged)))}
                               {!compact && (
                                 <>
-                                  {' \u00b7 '}
+                                  {' at '}
                                   {new Date(sale.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                                 </>
                               )}
                             </p>
                           </div>
-                          <div className="flex items-center gap-3">
-                            <span className="font-bold text-gold text-sm">
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="num text-gold text-base">
                               {formatCurrency(sale.quantity * parseFloat(String(sale.price_charged)))}
                             </span>
                             {isActive && (
-                              <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150">
                                 <button
                                   onClick={() => startEditSale(sale)}
-                                  className="text-gray-400 hover:text-gold text-xs transition-colors"
+                                  className="text-gray-300 hover:text-white text-xs font-semibold px-2 py-2 rounded-lg hover:bg-white/5"
                                 >
                                   Edit
                                 </button>
                                 <button
                                   onClick={() => undoSale(sale.id)}
-                                  className="text-red-400/70 hover:text-red-400 text-xs transition-colors"
+                                  className="text-red-300 hover:text-red-200 text-xs font-semibold px-2 py-2 rounded-lg hover:bg-red-400/10"
                                   title="Undo sale"
                                 >
                                   Undo
@@ -1211,17 +1214,15 @@ export default function SessionView() {
                       );
                     };
 
-                    return salesBlocks.map((block, i) => {
-                      const delay = Math.min(i * 0.03, 0.3);
-
+                    return salesBlocks.map((block) => {
                       if (block.kind === 'single') {
                         return (
                           <motion.div
                             key={block.sale.id}
-                            className="card"
-                            initial={{ opacity: 0, x: 10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay, duration: 0.3 }}
+                            className="px-4 py-3"
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.2 }}
                           >
                             {renderSaleRow(block.sale)}
                           </motion.div>
@@ -1238,47 +1239,47 @@ export default function SessionView() {
                       const firstTime = block.items[0]?.timestamp;
                       const allCash = block.items.every(it => it.payment_method === 'cash');
                       const allCard = block.items.every(it => it.payment_method === 'card');
-                      const paymentLabel = allCash ? 'CASH' : allCard ? 'CARD' : 'MIXED';
+                      const paymentLabel = allCash ? 'Cash' : allCard ? 'Card' : 'Mixed';
                       const paymentClass = allCash
-                        ? 'bg-green-500/15 text-green-400 border-green-500/20'
+                        ? 'text-green-400'
                         : allCard
-                          ? 'bg-blue-500/15 text-blue-400 border-blue-500/20'
-                          : 'bg-gray-500/15 text-gray-300 border-gray-500/20';
+                          ? 'text-cobalt-light'
+                          : 'text-gray-300';
                       return (
                         <motion.div
                           key={block.txId}
-                          className="relative card !p-0 overflow-hidden border-gold/20"
-                          initial={{ opacity: 0, x: 10 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay, duration: 0.3 }}
+                          className="relative bg-gold/[0.05]"
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.2 }}
                         >
                           {/* Gold ribbon down the left edge so the group reads
                               as a single transaction at a glance. */}
                           <span
                             aria-hidden
-                            className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-gold to-gold-dark"
+                            className="absolute left-0 top-0 bottom-0 w-[3px] bg-gold"
                           />
 
-                          <div className="pl-4 pr-4 py-2.5 flex items-center gap-2 border-b border-white/[0.05]">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-gold/90 whitespace-nowrap">
-                              Group \u00b7 {block.items.length} lines
+                          <div className="pl-5 pr-4 pt-3 pb-1 flex items-baseline gap-2">
+                            <span className="text-xs font-bold text-gold whitespace-nowrap">
+                              {block.items.length} lines, one sale
                             </span>
-                            <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-md border ${paymentClass}`}>
+                            <span className={`text-xs font-bold ${paymentClass}`}>
                               {paymentLabel}
                             </span>
-                            <span className="text-[10px] text-gray-500 truncate">
+                            <span className="text-xs text-gray-400 truncate tabular">
                               {firstTime &&
                                 new Date(firstTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                             </span>
                             <span className="flex-1" />
-                            <span className="text-base font-bold text-gold tabular-nums whitespace-nowrap">
+                            <span className="num text-lg text-gold whitespace-nowrap">
                               {formatCurrency(groupTotal)}
                             </span>
                           </div>
 
-                          <div className="divide-y divide-white/[0.05] pl-4">
+                          <div className="pl-5">
                             {block.items.map(sale => (
-                              <div key={sale.id} className="px-3 py-2.5 pr-4">
+                              <div key={sale.id} className="py-2 pr-4">
                                 {renderSaleRow(sale, { compact: true })}
                               </div>
                             ))}
@@ -1292,14 +1293,9 @@ export default function SessionView() {
             )}
 
             {sales.length === 0 && (
-              <div className="text-center text-gray-500 py-12">
-                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-                  <svg className="w-7 h-7 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                  </svg>
-                </div>
-                <p className="text-sm">No sales recorded yet</p>
-                {isActive && <p className="text-xs mt-1 text-gray-600">Tap products to build a sale, then checkout</p>}
+              <div className="rounded-panel border border-dashed border-line-strong px-5 py-10">
+                <p className="font-display text-lg font-bold text-gray-200">No sales recorded yet</p>
+                {isActive && <p className="text-sm mt-1 text-gray-400">Tap products to build a sale, then checkout</p>}
               </div>
             )}
           </div>
@@ -1310,14 +1306,14 @@ export default function SessionView() {
         {isActive && cartTotals.lineCount > 0 && <div className="h-20" />}
       </div>
 
-      {/* Floating cart bar — appears whenever the cart has items. */}
+      {/* Floating cart bar, appears whenever the cart has items. */}
       <AnimatePresence>
         {isActive && cartTotals.lineCount > 0 && (
           <motion.div
             initial={{ y: 80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            transition={spring.sheet}
             className="fixed bottom-16 md:bottom-0 left-0 right-0 md:left-72 z-30 px-3 pb-3 pointer-events-none"
           >
             <button
@@ -1326,22 +1322,30 @@ export default function SessionView() {
                 setCartPayment('cash');
                 setShowCheckout(true);
               }}
-              className="pointer-events-auto w-full max-w-3xl mx-auto flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-navy font-semibold shadow-glow-gold backdrop-blur-md bg-gradient-gold transition-all duration-200 active:scale-[0.99] hover:brightness-105"
+              className="pointer-events-auto w-full max-w-3xl mx-auto flex items-center justify-between gap-3 rounded-[1.25rem] pl-2.5 pr-4 py-2.5 text-ink-950 font-bold bg-gradient-gold shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_14px_36px_rgba(2,5,12,0.6)] hover:brightness-105"
             >
               <span className="flex items-center gap-2 min-w-0">
-                <span className="bg-navy/20 rounded-lg w-8 h-8 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                <motion.span
+                  key={cartTotals.units}
+                  initial={{ scale: 1.3 }}
+                  animate={{ scale: 1 }}
+                  transition={spring.pop}
+                  className="num bg-ink-950 text-gold rounded-xl min-w-[2.75rem] h-11 px-2 flex items-center justify-center text-lg flex-shrink-0"
+                >
                   {cartTotals.units}
-                </span>
+                </motion.span>
                 <span className="text-left min-w-0">
-                  <span className="block text-xs opacity-70 -mb-0.5">
-                    {cartTotals.lineCount} line{cartTotals.lineCount === 1 ? '' : 's'} · {cartTotals.units} item{cartTotals.units === 1 ? '' : 's'}
+                  <span className="block text-xs font-semibold opacity-75">
+                    {cartTotals.lineCount} line{cartTotals.lineCount === 1 ? '' : 's'}, {cartTotals.units} item{cartTotals.units === 1 ? '' : 's'}
                   </span>
-                  <span className="block text-base font-bold">
-                    {formatCurrency(cartTotals.value)}
-                  </span>
+                  <AnimatedNumber
+                    value={cartTotals.value}
+                    format={formatCurrency}
+                    className="num block text-xl leading-tight"
+                  />
                 </span>
               </span>
-              <span className="flex items-center gap-1 text-sm">
+              <span className="flex items-center gap-1 text-base">
                 Checkout
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -1356,49 +1360,50 @@ export default function SessionView() {
       <AnimatePresence>
         {showCheckout && (
           <motion.div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-0 md:p-4"
+            className="fixed inset-0 bg-ink-950/75 z-[70] flex items-end md:items-center justify-center p-0 md:p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => !checkoutRecording && setShowCheckout(false)}
           >
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 64 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 40 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0, y: 64, transition: { duration: 0.16 } }}
+              transition={spring.sheet}
               onClick={e => e.stopPropagation()}
-              className="card w-full max-w-lg max-h-[90vh] flex flex-col rounded-b-none md:rounded-2xl"
+              className="glass w-full max-w-lg max-h-[92vh] flex flex-col rounded-t-sheet md:rounded-sheet p-5"
+              style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1.25rem)' }}
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="font-semibold text-gold text-sm">Checkout</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    {cartTotals.lineCount} line{cartTotals.lineCount === 1 ? '' : 's'} · {cartTotals.units} item{cartTotals.units === 1 ? '' : 's'}
+                  <h3 className="font-display text-2xl font-bold text-white leading-tight">Checkout</h3>
+                  <p className="text-sm text-gray-400 mt-0.5">
+                    {cartTotals.lineCount} line{cartTotals.lineCount === 1 ? '' : 's'}, {cartTotals.units} item{cartTotals.units === 1 ? '' : 's'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="text-xs text-gray-500 hover:text-red-400 transition-colors"
+                  className="text-sm font-semibold text-gray-300 hover:text-red-300 px-3 py-2 -mr-2 rounded-key hover:bg-red-400/10"
                 >
                   Clear all
                 </button>
               </div>
 
-              <div className="overflow-y-auto flex-1 -mx-1 px-1 space-y-2">
+              <div className="overflow-y-auto flex-1 -mx-1 px-1 divide-y divide-line">
                 {Object.entries(cart).map(([pid, item]) => {
                   const product = products.find(p => p.id === pid);
                   if (!product) return null;
                   const lineTotal = item.quantity * item.price;
                   return (
-                    <div key={pid} className="card !p-3">
+                    <div key={pid} className="py-3">
                       <div className="flex items-start justify-between mb-2 gap-2">
-                        <p className="font-medium text-white text-sm flex-1 min-w-0 truncate">{product.name}</p>
+                        <p className="font-semibold text-white text-[15px] flex-1 min-w-0 truncate">{product.name}</p>
                         <button
                           type="button"
                           onClick={() => removeCartItem(pid)}
-                          className="text-gray-500 hover:text-red-400 transition-colors p-0.5 flex-shrink-0"
+                          className="text-gray-400 hover:text-red-300 w-8 h-8 -mr-1.5 -mt-1 flex items-center justify-center rounded-lg hover:bg-red-400/10 flex-shrink-0"
                           aria-label="Remove from cart"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1411,7 +1416,7 @@ export default function SessionView() {
                           <motion.button
                             type="button"
                             onClick={() => decrementCart(pid)}
-                            className="btn-outline !px-2 !py-1 text-sm"
+                            className="btn-outline !p-0 w-10 h-10 text-lg flex items-center justify-center"
                             whileTap={{ scale: 0.9 }}
                           >-</motion.button>
                           <input
@@ -1433,28 +1438,28 @@ export default function SessionView() {
                               // number; an empty/"-" box falls back to the last value.
                               setQtyDrafts(d => { const n = { ...d }; delete n[pid]; return n; });
                             }}
-                            className="w-14 text-center text-sm"
+                            className="w-14 h-10 !px-1 text-center text-base font-bold"
                           />
                           <motion.button
                             type="button"
                             onClick={() => addToCart(product)}
-                            className="btn-outline !px-2 !py-1 text-sm"
+                            className="btn-outline !p-0 w-10 h-10 text-lg flex items-center justify-center"
                             whileTap={{ scale: 0.9 }}
                           >+</motion.button>
                         </div>
-                        <span className="text-gray-600 text-xs">×</span>
+                        <span className="text-gray-500 text-sm">×</span>
                         <div className="relative flex-1">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-gray-500 pointer-events-none">£</span>
+                          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-gray-400 pointer-events-none">£</span>
                           <input
                             type="number"
                             value={item.price}
                             onChange={e => setCartItemPrice(pid, parseFloat(e.target.value) || 0)}
-                            className="w-full !pl-5 text-sm"
+                            className="w-full h-10 !pl-6 text-base"
                             step="0.01"
                             min="0"
                           />
                         </div>
-                        <span className="text-gold font-semibold text-sm w-16 text-right">
+                        <span className="num text-gold text-base w-[4.5rem] text-right">
                           {formatCurrency(lineTotal)}
                         </span>
                       </div>
@@ -1464,24 +1469,26 @@ export default function SessionView() {
               </div>
 
               {/* Total */}
-              <div className="mt-3 pt-3 border-t border-white/[0.06] flex items-center justify-between">
-                <span className="text-gray-400 text-sm">Total</span>
-                <span className="text-2xl font-bold text-gold">
-                  {formatCurrency(cartTotals.value)}
-                </span>
+              <div className="mt-3 pt-4 border-t border-line flex items-end justify-between">
+                <span className="text-gray-300 text-base font-semibold pb-1">Total</span>
+                <AnimatedNumber
+                  value={cartTotals.value}
+                  format={formatCurrency}
+                  className="num text-5xl text-gold leading-none"
+                />
               </div>
 
               {/* Payment toggle */}
               <div className="mt-3">
-                <label className="text-xs text-gray-500 block mb-1.5">Payment Method</label>
+                <label className="text-sm font-medium text-gray-300 block mb-2">Payment Method</label>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setCartPayment('cash')}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                    className={`flex-1 h-12 rounded-key text-base font-bold ${
                       cartPayment === 'cash'
-                        ? 'bg-green-500/15 text-green-400 border border-green-500/40'
-                        : 'text-gray-400 border border-white/[0.06] hover:border-white/10'
+                        ? 'bg-green-400 text-ink-950 border border-green-300'
+                        : 'text-gray-300 border border-line bg-ink-700/40 hover:border-line-strong'
                     }`}
                   >
                     Cash
@@ -1489,10 +1496,10 @@ export default function SessionView() {
                   <button
                     type="button"
                     onClick={() => setCartPayment('card')}
-                    className={`flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                    className={`flex-1 h-12 rounded-key text-base font-bold ${
                       cartPayment === 'card'
-                        ? 'bg-blue-500/15 text-blue-400 border border-blue-500/40'
-                        : 'text-gray-400 border border-white/[0.06] hover:border-white/10'
+                        ? 'bg-cobalt text-white border border-cobalt-light'
+                        : 'text-gray-300 border border-line bg-ink-700/40 hover:border-line-strong'
                     }`}
                   >
                     Card
@@ -1506,7 +1513,7 @@ export default function SessionView() {
                   type="button"
                   onClick={() => setShowCheckout(false)}
                   disabled={checkoutRecording}
-                  className="btn-outline flex-1 disabled:opacity-50"
+                  className="btn-outline flex-1 h-14 !py-0 !px-3 text-sm whitespace-nowrap disabled:opacity-50"
                 >
                   Keep shopping
                 </button>
@@ -1514,7 +1521,7 @@ export default function SessionView() {
                   type="button"
                   onClick={checkout}
                   disabled={checkoutRecording || cartTotals.recordable === 0}
-                  className="btn-gold flex-[2] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-gold flex-[2] h-14 !py-0 text-lg disabled:opacity-50 disabled:cursor-not-allowed"
                   whileTap={{ scale: 0.98 }}
                 >
                   {checkoutRecording ? (
@@ -1535,6 +1542,8 @@ export default function SessionView() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <SaleStrike strike={strike} onDone={() => setStrike(null)} />
     </PageTransition>
   );
 }

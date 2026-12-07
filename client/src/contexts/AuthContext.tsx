@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Optimistically authenticate from cached credentials so we can boot
-    // offline. We still verify against the server in the background — if it
+    // offline. We still verify against the server in the background, if it
     // explicitly says the token is invalid (401) we log out, but a network
     // failure leaves the user signed in with their cached state.
     const cachedUsername = localStorage.getItem('username');
@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       })
       .catch((err) => {
-        // Network failure — stay with cached credentials, mark offline
+        // Network failure, stay with cached credentials, mark offline
         if (isNetworkError(err)) {
           setOnline(false);
         }

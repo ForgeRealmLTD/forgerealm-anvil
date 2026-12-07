@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { apiGet, apiPut } from '../utils/api';
 import type { GlobalStockItem } from '../types';
 import PageTransition from '../components/PageTransition';
+import AnimatedNumber from '../components/ui/AnimatedNumber';
 import HomeButton from '../components/HomeButton';
 
 export default function Inventory() {
@@ -28,7 +29,7 @@ export default function Inventory() {
     }
   }, []);
 
-  // Load once on mount. We deliberately don't poll here — this is an editable
+  // Load once on mount. We deliberately don't poll here, this is an editable
   // grid, and a background refresh would clobber in-progress edits.
   useEffect(() => {
     void load();
@@ -92,22 +93,22 @@ export default function Inventory() {
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between mb-6 gap-3">
+        <div className="flex items-end justify-between mb-6 gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Inventory</h1>
-            <p className="text-gray-500 text-sm mt-1">
+            <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white leading-tight">Inventory</h1>
+            <p className="text-gray-400 text-sm mt-1 max-w-sm">
               Shared stock across every stall. Sales anywhere draw it down live.
             </p>
           </div>
-          <div className="stat-card text-right flex-shrink-0">
-            <p className="text-gray-500 text-xs mb-1">Total units</p>
-            <p className="text-xl font-bold text-gold">{totalUnits}</p>
+          <div className="text-right flex-shrink-0">
+            <AnimatedNumber value={totalUnits} format={(n) => String(Math.round(n))} className="block num text-4xl md:text-5xl text-white leading-none" />
+            <p className="text-gray-400 text-sm mt-1">units in stock</p>
           </div>
         </div>
 
         {/* Search */}
         <div className="relative mb-4">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
           </svg>
           <input
@@ -115,13 +116,13 @@ export default function Inventory() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search inventory..."
-            className="w-full !pl-9 !pr-9 text-sm"
+            className="w-full !pl-10 !pr-10 h-12 text-[15px]"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors p-1"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center"
               aria-label="Clear search"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -141,44 +142,45 @@ export default function Inventory() {
             Loading...
           </div>
         ) : items.length === 0 ? (
-          <div className="text-center text-gray-500 py-16">
-            <p className="text-lg mb-2">No products yet</p>
-            <p className="text-sm text-gray-600">Add products first, then set their stock here.</p>
+          <div className="py-12">
+            <p className="font-display text-2xl font-bold text-white">No products yet</p>
+            <p className="text-sm text-gray-400 mt-1">Add products first, then set their stock here.</p>
           </div>
         ) : (
           <>
             {search && matchCount === 0 && (
-              <p className="text-gray-600 text-sm text-center py-6">No products match "{search}"</p>
+              <p className="text-gray-400 text-sm py-6">No products match "{search}"</p>
             )}
-            <div className="space-y-5 pb-24">
+            <div className="space-y-6 pb-40 md:pb-24">
               {Object.entries(categories).sort(([a], [b]) => a.localeCompare(b)).map(([cat, prods]) => (
                 <div key={cat}>
-                  <p className="section-title text-gray-600 mb-2">{cat}</p>
-                  <div className="space-y-1.5">
+                  <h2 className="font-display text-lg font-bold text-white mb-2 px-1">{cat}</h2>
+                  <div className="rounded-panel bg-ink-800/60 border border-line divide-y divide-line overflow-hidden">
                     {prods.map(it => (
-                      <div key={it.product_id} className="flex items-center justify-between py-2 px-2 rounded-xl hover:bg-white/[0.03] transition-colors">
+                      <div key={it.product_id} className="flex items-center justify-between gap-3 py-2 pl-4 pr-2">
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm text-white truncate">{it.product_name}</p>
+                          <p className="text-[15px] font-semibold text-gray-100 truncate">{it.product_name}</p>
                         </div>
-                        <div className="flex items-center gap-2 flex-shrink-0">
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
                           <motion.button
                             type="button"
                             onClick={() => setQty(it.product_id, (form[it.product_id] || 0) - 1)}
-                            className="btn-outline !px-2 !py-1 text-sm"
-                            whileTap={{ scale: 0.9 }}
-                          >-</motion.button>
+                            className="w-10 h-10 rounded-key bg-ink-700 border border-line text-gray-200 text-xl font-bold leading-none hover:border-cobalt-light/60 hover:text-white"
+                            aria-label={`One fewer ${it.product_name}`}
+                          >−</motion.button>
                           <input
                             type="number"
                             value={form[it.product_id] ?? 0}
                             onChange={e => setQty(it.product_id, parseInt(e.target.value) || 0)}
-                            className="w-16 text-center text-sm"
+                            className={`w-16 h-10 !px-1 text-center num text-base ${(form[it.product_id] ?? 0) === 0 ? '!text-red-300' : ''}`}
+                            aria-label={`${it.product_name} quantity`}
                             min="0"
                           />
                           <motion.button
                             type="button"
                             onClick={() => setQty(it.product_id, (form[it.product_id] || 0) + 1)}
-                            className="btn-outline !px-2 !py-1 text-sm"
-                            whileTap={{ scale: 0.9 }}
+                            className="w-10 h-10 rounded-key bg-ink-700 border border-line text-gray-200 text-xl font-bold leading-none hover:border-cobalt-light/60 hover:text-white"
+                            aria-label={`One more ${it.product_name}`}
                           >+</motion.button>
                         </div>
                       </div>
@@ -189,11 +191,11 @@ export default function Inventory() {
             </div>
 
             {/* Sticky save bar */}
-            <div className="fixed bottom-0 left-0 right-0 md:left-72 z-30 bg-navy/95 backdrop-blur-md border-t border-white/[0.06] px-4 py-3">
+            <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+4rem)] md:bottom-0 left-0 right-0 md:left-72 z-30 bg-ink-900 border-t border-line px-4 py-3">
               <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
-                <span className="text-xs text-gray-500">
+                <span className={`text-sm font-medium ${dirty && !saved ? 'text-gold' : 'text-gray-400'}`}>
                   {saved ? (
-                    <span className="text-emerald-400 font-medium">Saved</span>
+                    <span className="text-emerald-300 font-bold">Saved</span>
                   ) : dirty ? (
                     'Unsaved changes'
                   ) : (
@@ -203,8 +205,7 @@ export default function Inventory() {
                 <motion.button
                   onClick={save}
                   disabled={saving || !dirty}
-                  className="btn-gold text-sm px-6 disabled:opacity-40"
-                  whileTap={{ scale: 0.97 }}
+                  className="btn-gold text-sm !px-6 disabled:opacity-40"
                 >
                   {saving ? 'Saving...' : 'Save Stock'}
                 </motion.button>

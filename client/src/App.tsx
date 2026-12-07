@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { SessionsProvider } from './contexts/SessionsContext';
 import Sidebar from './components/layout/Sidebar';
@@ -15,7 +15,7 @@ import Expenses from './pages/Expenses';
 import Login from './pages/Login';
 import OfflineBanner from './components/OfflineBanner';
 
-// The Point of Sale area — the original app, functionally unchanged, now
+// The Point of Sale area, the original app, functionally unchanged, now
 // living inside the three-tab shell. Sidebar and mobile header are POS-only.
 function PosArea() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -32,19 +32,19 @@ function PosArea() {
       <AnimatePresence>
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+            className="fixed inset-0 bg-ink-950/70 z-[64] md:hidden animate-fade-in"
             onClick={closeSidebar}
           />
         )}
       </AnimatePresence>
 
-      {/* Sidebar — fixed on all viewports so it stays pinned while the
+      {/* Sidebar, fixed on all viewports so it stays pinned while the
           body scrolls. Slides off-canvas on mobile when closed. Sits below
           the desktop tab bar. */}
       <aside
         className={`
-          fixed top-0 md:top-14 left-0 bottom-0 z-50 w-72 bg-surface/95 backdrop-blur-xl border-r border-white/[0.06]
-          transform transition-transform duration-300 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]
+          fixed top-0 md:top-14 left-0 bottom-0 z-[65] md:z-50 w-72 bg-ink-900 md:bg-ink-900/55 border-r border-line
+          transform transition-transform duration-[260ms] ease-snap
           md:translate-x-0
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
@@ -52,7 +52,7 @@ function PosArea() {
         <Sidebar onCloseMobile={closeSidebar} />
       </aside>
 
-      {/* Main content — body-level scroll so position: sticky works
+      {/* Main content, body-level scroll so position: sticky works
           naturally inside pages. Left margin reserves room for the fixed
           sidebar on desktop; bottom padding clears the mobile tab bar. */}
       <main className="flex-1 min-w-0 pt-14 md:pt-0 pb-24 md:pb-0 md:ml-72 relative">
@@ -76,9 +76,7 @@ function AuthenticatedApp() {
   return (
     <SessionsProvider>
       <OfflineBanner />
-      <div className="min-h-screen bg-navy flex flex-col md:pt-14 relative overflow-x-clip">
-        {/* Ambient background glow */}
-        <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-radial pointer-events-none opacity-50" />
+      <div className="min-h-screen flex flex-col md:pt-14 relative overflow-x-clip">
 
         <TabShell />
 
@@ -99,7 +97,7 @@ function AppRouter() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-navy flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <motion.div
           className="flex items-center gap-3 text-gray-500"
           initial={{ opacity: 0 }}
@@ -130,8 +128,10 @@ function AppRouter() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRouter />
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <AppRouter />
+      </AuthProvider>
+    </MotionConfig>
   );
 }

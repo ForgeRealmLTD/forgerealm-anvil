@@ -10,7 +10,7 @@ interface BackRoomProps {
 }
 
 // Storage at the back of the store: stock that isn't on the shelf but that
-// staff can put out. Ordered the way the job is actually done — the bays
+// staff can put out. Ordered the way the job is actually done, the bays
 // running low come first, then anything with no bay at all, then by how much
 // is sitting in the box.
 export default function BackRoom({ rows, stock, onPutOut, onAssignBay, onAdd, onEditQty }: BackRoomProps) {
@@ -19,8 +19,8 @@ export default function BackRoom({ rows, stock, onPutOut, onAssignBay, onAdd, on
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div className="flex items-center gap-3">
           <div>
-            <h2 className="font-display text-lg font-semibold text-white">Back of shop</h2>
-            <p className="text-[11px] text-gray-500 mt-0.5">
+            <h2 className="font-display text-lg font-bold text-white">Back of shop</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
               In storage, not on the shelf. Staff can put any of it out.
             </p>
           </div>
@@ -40,7 +40,7 @@ export default function BackRoom({ rows, stock, onPutOut, onAssignBay, onAdd, on
           </span>
           <span className="text-xs text-gray-500">
             Total stock{' '}
-            <span className="ml-1 font-display text-xl font-semibold text-gold tabular-nums">
+            <span className="ml-1 num text-xl text-gold">
               {stock.total}
             </span>
           </span>
@@ -56,47 +56,47 @@ export default function BackRoom({ rows, stock, onPutOut, onAssignBay, onAdd, on
       ) : (
         <>
           {stock.unshelved_lines > 0 && (
-            <p className="text-xs text-gray-400 mt-4 rounded-lg bg-white/[0.04] px-3 py-2">
+            <p className="text-xs text-gray-400 mt-4 rounded-lg bg-ink-700/50 px-3 py-2">
               {stock.unshelved_lines === 1 ? '1 line has' : `${stock.unshelved_lines} lines have`}{' '}
               stock in the back but no bay on the shelf. Give them a bay to put them out.
             </p>
           )}
 
           {/* Mobile: rows */}
-          <div className="md:hidden divide-y divide-white/[0.04] mt-3 -mx-4">
+          <div className="md:hidden divide-y divide-line mt-3 -mx-4">
             {rows.map((r) => (
               <div key={r.product_id} className="flex items-center gap-3 px-4 py-3">
                 <div className="flex-1 min-w-0">
                   <span className="block text-sm text-white truncate">{r.name}</span>
-                  <span className="block text-[10px] font-mono text-gray-600">
+                  <span className="block text-2xs tabular-nums text-gray-600">
                     {r.bay_code ?? 'No bay'}
-                    {r.colour ? ` · ${r.colour}` : ''}
+                    {r.colour ? `, ${r.colour}` : ''}
                   </span>
                 </div>
                 <button onClick={() => onEditQty(r)} className="text-right shrink-0 active:scale-95 transition-transform">
                   <span className="block text-sm text-white tabular-nums underline decoration-dotted decoration-white/25 underline-offset-4">
                     {r.back_qty}
                   </span>
-                  <span className="block text-[10px] text-gray-500">in back</span>
+                  <span className="block text-2xs text-gray-500">in back</span>
                 </button>
                 <div className="text-right shrink-0 w-12">
                   <span className="block text-sm text-gray-400 tabular-nums">{r.total_qty}</span>
-                  <span className="block text-[10px] text-gray-500">total</span>
+                  <span className="block text-2xs text-gray-500">total</span>
                 </div>
                 {r.shelved ? (
                   <button
                     onClick={() => onPutOut(r)}
-                    className={`shrink-0 px-3 py-2 rounded-xl text-[11px] font-semibold active:scale-95 transition-transform
+                    className={`shrink-0 px-3 py-2 rounded-xl text-xs font-semibold active:scale-95 transition-transform
                       ${r.needs_restock
                         ? 'bg-gradient-gold text-navy shadow-glow-gold-sm'
-                        : 'border border-white/[0.08] text-gray-300'}`}
+                        : 'border border-line text-gray-300'}`}
                   >
                     Put out
                   </button>
                 ) : (
                   <button
                     onClick={() => onAssignBay(r)}
-                    className="shrink-0 px-3 py-2 rounded-xl border border-gold/40 text-gold text-[11px] font-semibold active:scale-95 transition-transform"
+                    className="shrink-0 px-3 py-2 rounded-xl border border-gold/40 text-gold text-xs font-semibold active:scale-95 transition-transform"
                   >
                     Give a bay
                   </button>
@@ -109,7 +109,7 @@ export default function BackRoom({ rows, stock, onPutOut, onAssignBay, onAdd, on
           <div className="hidden md:block overflow-x-auto mt-4">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-[10px] uppercase tracking-widest text-gray-500">
+                <tr className="text-2xs text-gray-500">
                   {['Product', 'Colour', 'Bay', 'In back', 'On display', 'Total', ''].map((h) => (
                     <th key={h} className="text-left font-medium py-2 pr-6 whitespace-nowrap">
                       {h}
@@ -117,12 +117,12 @@ export default function BackRoom({ rows, stock, onPutOut, onAssignBay, onAdd, on
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.04]">
+              <tbody className="divide-y divide-line">
                 {rows.map((r) => (
-                  <tr key={r.product_id} className="hover:bg-white/[0.02] transition-colors">
+                  <tr key={r.product_id} className="hover:bg-ink-700/30 transition-colors">
                     <td className="py-2.5 pr-6 text-gray-200">{r.name}</td>
-                    <td className="py-2.5 pr-6 text-xs text-gray-400">{r.colour ?? '—'}</td>
-                    <td className="py-2.5 pr-6 font-mono text-xs">
+                    <td className="py-2.5 pr-6 text-xs text-gray-400">{r.colour ?? '–'}</td>
+                    <td className="py-2.5 pr-6 tabular-nums text-xs">
                       {r.bay_code ? (
                         <span className="text-gray-500">{r.bay_code}</span>
                       ) : (
@@ -144,17 +144,17 @@ export default function BackRoom({ rows, stock, onPutOut, onAssignBay, onAdd, on
                       {r.shelved ? (
                         <button
                           onClick={() => onPutOut(r)}
-                          className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors
                             ${r.needs_restock
                               ? 'bg-gradient-gold text-navy'
-                              : 'border border-white/[0.08] text-gray-300 hover:text-white'}`}
+                              : 'border border-line text-gray-300 hover:text-white'}`}
                         >
                           Put out
                         </button>
                       ) : (
                         <button
                           onClick={() => onAssignBay(r)}
-                          className="px-3 py-1.5 rounded-lg border border-gold/40 text-gold text-[11px] font-semibold hover:bg-gold/10 transition-colors"
+                          className="px-3 py-1.5 rounded-lg border border-gold/40 text-gold text-xs font-semibold hover:bg-gold/10 transition-colors"
                         >
                           Give a bay
                         </button>

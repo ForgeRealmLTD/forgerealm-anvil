@@ -1,129 +1,273 @@
+@import '@fontsource-variable/manrope/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/index.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    --amber: #f2b33d;
+    --amber-hi: #ffd277;
+    --cobalt: #86a8ff;
+    --line: rgba(148, 172, 230, 0.13);
+  }
+
+  html {
+    background-color: #070c18;
+  }
+
   body {
-    @apply bg-navy text-gray-100 font-sans antialiased;
+    @apply text-gray-100 font-sans antialiased;
     -webkit-tap-highlight-color: transparent;
+    font-feature-settings: 'tnum' 1, 'cv11' 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* The page backdrop: a cool lift at the top, then fine horizontal layer
+     lines, the way a print builds up. Painted once on a fixed layer so
+     scrolling never repaints it. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(134, 168, 255, 0.028) 0 1px, transparent 1px 4px),
+      radial-gradient(120% 70% at 18% -10%, rgba(61, 107, 255, 0.2), transparent 60%),
+      radial-gradient(90% 60% at 100% 0%, rgba(242, 179, 61, 0.06), transparent 55%),
+      #070c18;
+  }
+
+  h1, h2, h3 {
+    font-family: theme('fontFamily.display');
+    letter-spacing: -0.01em;
   }
 
   input, textarea, select {
-    @apply text-gray-100 rounded-xl px-3.5 py-2.5 placeholder-gray-500 transition-all duration-200 box-border;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(4px);
+    @apply text-gray-100 px-3.5 py-2.5 placeholder-gray-600 box-border;
+    border-radius: 0.875rem;
+    background: rgba(4, 7, 15, 0.55);
+    border: 1px solid rgba(148, 172, 230, 0.16);
+    box-shadow: inset 0 1px 2px rgba(2, 5, 12, 0.5);
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
     max-width: 100%;
+  }
+
+  input:hover, textarea:hover, select:hover {
+    border-color: rgba(148, 172, 230, 0.28);
   }
 
   input:focus, textarea:focus, select:focus {
     outline: none;
-    box-shadow: 0 0 0 2px rgba(212, 168, 67, 0.5);
-    border-color: rgba(212, 168, 67, 0.3);
+    background: rgba(4, 7, 15, 0.8);
+    border-color: rgba(134, 168, 255, 0.75);
+    box-shadow: 0 0 0 3px rgba(134, 168, 255, 0.22), inset 0 1px 2px rgba(2, 5, 12, 0.5);
+  }
+
+  select option {
+    background: #0e182d;
+    color: #edf2fc;
   }
 
   button {
-    @apply transition-all duration-200;
+    transition:
+      transform 110ms cubic-bezier(0.2, 0.9, 0.25, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      opacity 160ms ease,
+      box-shadow 160ms ease,
+      filter 160ms ease;
   }
 
-  button:active {
-    transform: scale(0.97);
+  button:active:not(:disabled) {
+    transform: scale(0.965);
+  }
+
+  /* Keyboard focus is always visible, in the cobalt voice. */
+  :where(button, a, [role='button'], [tabindex]):focus-visible {
+    outline: 2px solid #86a8ff;
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
+  /* Primary key: a lit amber key cap. Used for the money action. */
   .btn-gold {
-    @apply text-navy font-semibold px-5 py-3 rounded-xl transition-all duration-200;
-    background-image: linear-gradient(135deg, #d4a843, #e4c373);
+    @apply font-bold px-5 py-3 rounded-key;
+    color: #1a1204;
+    background-image: linear-gradient(180deg, #ffcf6b 0%, #f2b33d 58%, #e3a22e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -2px 0 rgba(90, 55, 0, 0.22),
+      0 6px 18px rgba(242, 179, 61, 0.16);
   }
 
-  .btn-gold:hover {
-    box-shadow: 0 0 20px rgba(212, 168, 67, 0.15);
-    filter: brightness(1.1);
+  .btn-gold:hover:not(:disabled) {
+    filter: brightness(1.06);
   }
 
-  .btn-gold:active {
-    box-shadow: none;
+  .btn-gold:active:not(:disabled) {
+    box-shadow: inset 0 2px 4px rgba(90, 55, 0, 0.35);
+    filter: brightness(0.97);
   }
 
+  /* Secondary key: quiet, raised, answers in ice blue. */
   .btn-outline {
-    @apply text-gray-300 px-5 py-3 rounded-xl transition-all duration-200;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(4px);
+    @apply text-gray-200 font-semibold px-5 py-3 rounded-key;
+    background: rgba(20, 33, 63, 0.7);
+    border: 1px solid rgba(148, 172, 230, 0.18);
+    box-shadow: inset 0 1px 0 rgba(214, 230, 255, 0.05);
   }
 
-  .btn-outline:hover {
-    border-color: rgba(212, 168, 67, 0.4);
-    color: #d4a843;
-    background: rgba(212, 168, 67, 0.05);
+  .btn-outline:hover:not(:disabled) {
+    border-color: rgba(134, 168, 255, 0.5);
+    color: #ffffff;
+    background: rgba(28, 45, 85, 0.85);
   }
 
-  .card {
-    @apply rounded-2xl p-4 transition-all duration-200;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
-  }
-
+  /* Panel: a flat, tinted plane. Depth comes from tone, not blur. */
+  .card,
   .card-hover {
-    @apply rounded-2xl p-4 transition-all duration-200;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+    @apply rounded-panel p-4;
+    background: linear-gradient(180deg, rgba(20, 33, 63, 0.62), rgba(14, 24, 45, 0.62));
+    border: 1px solid rgba(148, 172, 230, 0.11);
+    box-shadow: inset 0 1px 0 rgba(214, 230, 255, 0.045);
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
 
   .card-hover:hover {
-    border-color: rgba(212, 168, 67, 0.2);
-    box-shadow: 0 0 10px rgba(212, 168, 67, 0.1);
-    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(134, 168, 255, 0.34);
   }
 
+  /* Floating surface: sheets, modals, popovers. */
   .glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    background: #0e182d;
+    border: 1px solid rgba(148, 172, 230, 0.18);
+    box-shadow: 0 24px 60px rgba(2, 5, 12, 0.6), inset 0 1px 0 rgba(214, 230, 255, 0.06);
   }
 
   .sidebar-item {
-    @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200;
+    @apply flex items-center gap-3 px-3.5 py-3 rounded-key text-gray-400 font-medium;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   .sidebar-item:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(134, 168, 255, 0.07);
+    color: #edf2fc;
   }
 
   .sidebar-item.active {
-    background: rgba(212, 168, 67, 0.1);
-    border-left: 2px solid #d4a843;
-    color: #d4a843;
+    background: rgba(134, 168, 255, 0.13);
+    color: #ffffff;
   }
 
+  /* Readout: a figure and its name, no box. */
   .stat-card {
-    @apply rounded-2xl p-4 text-center relative overflow-hidden transition-all duration-200;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+    @apply relative rounded-panel p-4 text-left overflow-hidden;
+    background: rgba(14, 24, 45, 0.6);
+    border: 1px solid rgba(148, 172, 230, 0.1);
   }
 
-  .stat-card::before {
-    content: '';
-    @apply absolute inset-0 pointer-events-none;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.03), transparent);
-  }
-
+  /* Section name. Sentence case, sized to be read. */
   .section-title {
-    @apply text-xs font-semibold uppercase tracking-widest;
+    @apply text-sm font-bold text-gray-300;
+    font-family: theme('fontFamily.display');
+    letter-spacing: 0;
+  }
+
+  /* Figures: money, counts, totals. */
+  .num {
+    font-family: theme('fontFamily.sans');
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+
+  /* Segmented control track and its selected key. */
+  .seg {
+    @apply inline-flex rounded-key p-1 gap-0.5;
+    background: rgba(4, 7, 15, 0.55);
+    border: 1px solid rgba(148, 172, 230, 0.12);
+  }
+
+  .seg-on {
+    color: #1a1204;
+    background-image: linear-gradient(180deg, #ffcf6b 0%, #f2b33d 58%, #e3a22e 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  /* Status chips. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+    background: rgba(134, 168, 255, 0.1);
+    color: #c2cee6;
+  }
+
+  /* Data bars: amber fill carrying print layer lines. */
+  .bar-track {
+    background: rgba(4, 7, 15, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(148, 172, 230, 0.08);
+  }
+
+  .bar-fill {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(4, 7, 15, 0.16) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #ffcf6b, #f2b33d);
+  }
+
+  .bar-fill-warm {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(4, 7, 15, 0.18) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #d9823a, #b9602a);
+  }
+
+  .bar-fill-quiet {
+    background-image:
+      repeating-linear-gradient(90deg, rgba(4, 7, 15, 0.22) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #46598a, #34456f);
+  }
+
+  .bar-fill-y {
+    background-image:
+      repeating-linear-gradient(0deg, rgba(4, 7, 15, 0.16) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #ffcf6b, #f2b33d);
+  }
+
+  .bar-fill-y-quiet {
+    background-image:
+      repeating-linear-gradient(0deg, rgba(4, 7, 15, 0.24) 0 1px, transparent 1px 5px),
+      linear-gradient(180deg, #3d4f80, #2a3961);
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -131,12 +275,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(148, 172, 230, 0.2);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(148, 172, 230, 0.36);
 }
 
 /* Date input styling */
@@ -147,9 +291,9 @@ input[type='date'] {
 }
 
 input[type='date']::-webkit-calendar-picker-indicator {
-  filter: invert(0.7) sepia(1) saturate(3) hue-rotate(10deg);
+  filter: invert(0.75) sepia(1) saturate(3) hue-rotate(5deg);
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 input[type='date']::-webkit-calendar-picker-indicator:hover {
@@ -169,6 +313,6 @@ input[type='number'] {
 
 /* Selection color */
 ::selection {
-  background: rgba(212, 168, 67, 0.3);
+  background: rgba(134, 168, 255, 0.35);
   color: #fff;
 }

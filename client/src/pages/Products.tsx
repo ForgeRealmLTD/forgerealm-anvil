@@ -74,7 +74,7 @@ export default function Products() {
     }
   }, []);
 
-  // Products change rarely — 15s poll is more than enough.
+  // Products change rarely, 15s poll is more than enough.
   usePolling(refresh, { intervalMs: 15000 });
 
   const resetForm = () => {
@@ -153,23 +153,21 @@ export default function Products() {
 
   return (
     <PageTransition>
-      <div className="max-w-4xl mx-auto px-4 py-6 md:px-8">
+      <div className="max-w-4xl mx-auto px-4 py-6 md:px-8 pb-28 md:pb-12">
         {/* Home Button */}
         <div className="mb-4">
           <HomeButton />
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-white">Product Catalog</h1>
-            <p className="text-gray-500 text-sm mt-1">{products.length} products</p>
+            <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white leading-tight">Product Catalog</h1>
+            <p className="text-gray-400 text-sm mt-1">{products.length} products</p>
           </div>
           <motion.button
             onClick={() => { resetForm(); setShowNew(true); }}
-            className="btn-gold text-sm px-5 py-2.5 flex items-center gap-2"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
+            className="btn-gold text-sm !px-4 !py-2.5 flex items-center gap-2 whitespace-nowrap"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -190,7 +188,7 @@ export default function Products() {
               onSubmit={saveProduct}
             >
               <div className="card mb-6 space-y-3">
-                <h3 className="font-semibold text-gold text-sm">
+                <h3 className="font-display text-xl font-bold text-white">
                   {editingId ? 'Edit Product' : 'New Product'}
                 </h3>
                 <input
@@ -203,7 +201,7 @@ export default function Products() {
                 />
                 <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1">
-                    <label className="text-xs text-gray-500 block mb-1">Default Price</label>
+                    <label className="text-sm font-medium text-gray-300 block mb-1.5">Default Price</label>
                     <input
                       type="number"
                       placeholder="0.00"
@@ -215,10 +213,10 @@ export default function Products() {
                     />
                   </div>
                   <div className="flex-1">
-                    <label className="text-xs text-gray-500 block mb-1">
+                    <label className="text-sm font-medium text-gray-300 block mb-1.5">
                       Category
                       {existingCategories.length > 0 && (
-                        <span className="hidden sm:inline text-gray-600 font-normal ml-1">
+                        <span className="hidden sm:inline text-gray-500 font-normal ml-1">
                           (pick or type a new one)
                         </span>
                       )}
@@ -243,7 +241,7 @@ export default function Products() {
                         <button
                           type="button"
                           onClick={() => setCategoryOpen(o => !o)}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gold transition-colors p-1"
+                          className="absolute right-1 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white w-9 h-9 flex items-center justify-center"
                           aria-label="Toggle category list"
                           tabIndex={-1}
                         >
@@ -271,42 +269,43 @@ export default function Products() {
           )}
         </AnimatePresence>
 
-        {/* Product List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
+        {/* Product list: one divided panel per category, flowing in two columns */}
+        <div className="md:columns-2 md:gap-6">
           {Object.entries(categories).sort(([a], [b]) => a.localeCompare(b)).map(([cat, prods]) => (
-            <div key={cat} className="mb-6">
-              <h2 className="section-title text-gray-500 mb-3 px-1">{cat}</h2>
-              <div className="space-y-2">
-                {prods.map((p, i) => (
-                  <motion.div
-                    key={p.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05, duration: 0.3 }}
-                    className="card-hover flex items-center justify-between group"
-                  >
-                    <div>
-                      <p className="font-medium text-white">{p.name}</p>
-                      <p className="text-gold text-sm">{formatCurrency(parseFloat(String(p.default_price)))}</p>
-                    </div>
-                    <div className="flex gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            <section key={cat} className="mb-6 break-inside-avoid">
+              <h2 className="font-display text-lg font-bold text-white mb-2 px-1 flex items-baseline gap-2">
+                {cat}
+                <span className="text-sm font-sans font-medium text-gray-500 tabular-nums">{prods.length}</span>
+              </h2>
+              <div className="rounded-panel bg-ink-800/60 border border-line divide-y divide-line overflow-hidden">
+                {prods.map((p) => (
+                  <div key={p.id} className="flex items-center gap-2 pl-4 pr-2 min-h-[3.25rem] group hover:bg-ink-700/40">
+                    <p className="flex-1 min-w-0 truncate text-[15px] font-semibold text-gray-100">{p.name}</p>
+                    <p className="num text-base text-gold shrink-0">{formatCurrency(parseFloat(String(p.default_price)))}</p>
+                    <div className="flex shrink-0 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity">
                       <button
                         onClick={() => startEdit(p)}
-                        className="text-gray-400 hover:text-gold text-xs transition-colors"
+                        className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/5"
+                        aria-label={`Edit ${p.name}`}
                       >
-                        Edit
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.4-9.4a2 2 0 112.8 2.8L11 15l-4 1 1-4 9.6-9.4z" />
+                        </svg>
                       </button>
                       <button
                         onClick={() => deleteProduct(p.id)}
-                        className="text-gray-400 hover:text-red-400 text-xs transition-colors"
+                        className="w-10 h-10 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-300 hover:bg-red-400/10"
+                        aria-label={`Delete ${p.name}`}
                       >
-                        Delete
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.9 12.1A2 2 0 0116.1 21H7.9a2 2 0 01-2-1.9L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
                       </button>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </div>
+            </section>
           ))}
         </div>
 
@@ -321,19 +320,14 @@ export default function Products() {
           </div>
         )}
         {!loading && products.length === 0 && (
-          <div className="text-center text-gray-500 py-16">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center">
-              <svg className="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-              </svg>
-            </div>
-            <p className="text-lg mb-2">No products yet</p>
-            <p className="text-sm text-gray-600">Add your first product to get started</p>
+          <div className="py-12">
+            <p className="font-display text-2xl font-bold text-white">No products yet</p>
+            <p className="text-sm text-gray-400 mt-1">Add your first product and it shows up on the till straight away.</p>
           </div>
         )}
       </div>
 
-      {/* Category dropdown — portaled to body so it escapes the form's
+      {/* Category dropdown, portaled to body so it escapes the form's
           `overflow-hidden` clipping and can extend beyond the card. */}
       {createPortal(
         <AnimatePresence>
@@ -350,10 +344,10 @@ export default function Products() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.15 }}
-                className="rounded-xl bg-navy-light border border-white/[0.08] shadow-card max-h-56 overflow-y-auto backdrop-blur-md"
+                className="rounded-xl bg-ink-700 border border-line-strong shadow-float max-h-56 overflow-y-auto"
               >
                 {filtered.length === 0 ? (
-                  <p className="text-xs text-gray-600 px-3 py-2.5">
+                  <p className="text-sm text-gray-400 px-3 py-2.5">
                     "{form.category}" is a new category. It'll be added when you save.
                   </p>
                 ) : (
@@ -367,10 +361,10 @@ export default function Products() {
                           setForm(prev => ({ ...prev, category: c }));
                           setCategoryOpen(false);
                         }}
-                        className={`w-full text-left px-3 py-2 text-sm transition-colors flex items-center justify-between ${
+                        className={`w-full text-left px-3 py-2.5 text-sm font-medium flex items-center justify-between ${
                           isSelected
-                            ? 'bg-gold/10 text-gold'
-                            : 'text-gray-200 hover:bg-white/[0.04]'
+                            ? 'bg-cobalt/25 text-white'
+                            : 'text-gray-200 hover:bg-ink-600'
                         }`}
                       >
                         <span>{c}</span>

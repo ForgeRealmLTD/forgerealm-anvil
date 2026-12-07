@@ -15,23 +15,25 @@ import type { MmBackRoomRow, MmOverview, MmProductRow, MmSlotPreset } from '../t
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl bg-gradient-card border border-glass-border shadow-card p-4 md:p-6 ${className}`}>
+    <div className={`rounded-panel bg-ink-800/60 border border-line p-4 md:p-6 ${className}`}>
       {children}
     </div>
   );
 }
 
-function StatCard({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'good' | 'bad' }) {
+// One figure in the monthly readout. The lead figure is the verdict on the
+// month; the rest sit beside it at a quieter size.
+function StatCard({ label, value, sub, tone, lead }: { label: string; value: string; sub?: string; tone?: 'good' | 'bad'; lead?: boolean }) {
   return (
-    <div className="rounded-2xl bg-gradient-card border border-glass-border shadow-card p-4 md:p-5">
-      <span className="block text-[11px] uppercase tracking-widest text-gray-500">{label}</span>
+    <div className={lead ? 'col-span-2 md:col-span-1' : ''}>
+      <span className="block text-sm font-medium text-gray-400">{label}</span>
       <span
-        className={`block font-display text-2xl md:text-4xl font-semibold mt-1 tabular-nums
-          ${tone === 'good' ? 'text-emerald-300' : tone === 'bad' ? 'text-red-300' : 'text-white'}`}
+        className={`block num mt-1 leading-none ${lead ? 'text-5xl md:text-6xl' : 'text-2xl md:text-3xl'}
+          ${tone === 'good' ? 'text-emerald-300' : tone === 'bad' ? 'text-red-300' : lead ? 'text-gold' : 'text-white'}`}
       >
         {value}
       </span>
-      {sub && <span className="block text-xs text-gray-500 mt-1">{sub}</span>}
+      {sub && <span className="block text-xs text-gray-400 mt-1.5">{sub}</span>}
     </div>
   );
 }
@@ -123,13 +125,13 @@ export default function MiniMall() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl md:text-3xl font-semibold text-white">Mini Mall</h1>
-          <p className="text-xs md:text-sm text-gray-500 mt-0.5">
-            Bay MM12 · Merrion Centre
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold text-white leading-tight">Mini Mall</h1>
+          <p className="text-sm text-gray-400 mt-1">
+            Bay MM12, Merrion Centre
             {record && (
               <span
-                className={`ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-medium align-middle
-                  ${record.status === 'open' ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/[0.06] text-gray-400'}`}
+                className={`ml-2 inline-block px-2.5 py-1 rounded-full text-xs font-bold align-middle
+                  ${record.status === 'open' ? 'bg-emerald-400/10 text-emerald-300' : 'bg-ink-600 text-gray-300'}`}
               >
                 {record.status === 'open' ? 'Cycle open' : 'Cycle closed'}
               </span>
@@ -140,7 +142,7 @@ export default function MiniMall() {
           {hasShelf && (
             <button
               onClick={() => setSlotForm({ row: null })}
-              className="h-11 md:h-9 px-3.5 rounded-xl bg-gradient-gold text-navy text-xs font-semibold shadow-glow-gold-sm active:scale-95 transition-transform"
+              className="btn-gold h-11 md:h-10 !py-0 !px-4 text-sm whitespace-nowrap"
             >
               + Bay
             </button>
@@ -152,7 +154,7 @@ export default function MiniMall() {
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-24 md:h-28 rounded-2xl bg-white/[0.03] animate-pulse" />
+            <div key={i} className="h-24 md:h-28 rounded-2xl bg-ink-700/40 animate-pulse" />
           ))}
         </div>
       ) : error ? (
@@ -165,31 +167,25 @@ export default function MiniMall() {
       ) : !hasShelf ? (
         <Card className="text-center py-14">
           <img src="/logo.png" alt="" className="w-16 h-16 rounded-2xl mx-auto opacity-60" />
-          <h2 className="font-display text-xl text-white mt-4">The shelf is empty</h2>
-          <p className="text-sm text-gray-500 mt-1 max-w-sm mx-auto">
-            Add your bays and the shelf appears here — position, product, price and both stock
+          <h2 className="font-display text-2xl font-bold text-white mt-4">The shelf is empty</h2>
+          <p className="text-sm text-gray-400 mt-1 max-w-sm mx-auto">
+            Add your bays and the shelf appears here: position, product, price and both stock
             counts. The form stays open and steps through the bay numbers, so the whole unit is
             one pass.
           </p>
           <button
             onClick={() => setSlotForm({ row: null })}
-            className="mt-5 px-5 py-3 rounded-xl bg-gradient-gold text-navy text-sm font-semibold shadow-glow-gold-sm active:scale-[0.98] transition-transform"
+            className="btn-gold mt-5 text-sm"
           >
             Add the first bay
           </button>
         </Card>
       ) : (
         <>
-          {/* Monthly rollup */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-            <StatCard label="Units sold" value={String(rollup?.units_sold ?? 0)} sub={monthName} />
-            <StatCard label="Gross revenue" value={formatCurrency(rollup?.gross_revenue ?? 0)} sub={monthName} />
+          {/* Monthly rollup: the verdict first, then what it is made of */}
+          <div className="rounded-panel bg-ink-800/60 border border-line px-4 py-5 md:px-6 md:py-6 grid grid-cols-2 md:grid-cols-[1.5fr_0.7fr_1fr_1fr] gap-x-6 gap-y-6 items-end">
             <StatCard
-              label="Shelf fee"
-              value={rollup?.shelf_fee ? formatCurrency(rollup.shelf_fee) : '—'}
-              sub={rollup?.shelf_fee ? 'From Expenses' : 'No expense recorded'}
-            />
-            <StatCard
+              lead
               label="Net after fee"
               value={formatCurrency(rollup?.net ?? 0)}
               sub={
@@ -201,23 +197,30 @@ export default function MiniMall() {
               }
               tone={rollup?.paid_for_itself === null ? undefined : rollup?.paid_for_itself ? 'good' : 'bad'}
             />
+            <StatCard label="Units sold" value={String(rollup?.units_sold ?? 0)} sub={monthName} />
+            <StatCard label="Gross revenue" value={formatCurrency(rollup?.gross_revenue ?? 0)} sub={monthName} />
+            <StatCard
+              label="Shelf fee"
+              value={rollup?.shelf_fee ? formatCurrency(rollup.shelf_fee) : '–'}
+              sub={rollup?.shelf_fee ? 'From Expenses' : 'No expense recorded'}
+            />
           </div>
 
           {/* Cycle state */}
           {!record && (
             <Card className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-medium text-white">No cycle open for {monthName}</h3>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <h3 className="font-display text-lg font-bold text-white">No cycle open for {monthName}</h3>
+                <p className="text-sm text-gray-400 mt-0.5 max-w-xl">
                   Opening a cycle snapshots today’s display and back-stock counts as the month’s
-                  opening position — sold units are derived from there.
+                  opening position. Sold units are derived from there.
                 </p>
               </div>
               {month <= currentMonth() && (
                 <button
                   onClick={startCycle}
                   disabled={openingCycle}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-gold text-navy text-sm font-semibold shadow-glow-gold-sm active:scale-[0.98] transition-all disabled:opacity-50"
+                  className="btn-gold !py-2.5 text-sm disabled:opacity-50"
                 >
                   {openingCycle ? 'Opening…' : `Open ${monthName} cycle`}
                 </button>
@@ -226,13 +229,13 @@ export default function MiniMall() {
           )}
           {record?.status === 'open' && (
             <Card className="flex flex-wrap items-center justify-between gap-3 !py-3.5">
-              <p className="text-xs text-gray-400">
-                Sold figures are provisional — derived against the live shelf until you close the
+              <p className="text-sm text-gray-300">
+                Sold figures are provisional, derived against the live shelf until you close the
                 month with a physical count.
               </p>
               <button
                 onClick={() => setClosing(true)}
-                className="px-4 py-2 rounded-xl border border-gold/40 text-gold text-xs font-semibold hover:bg-gold/10 transition-colors"
+                className="btn-outline !py-2.5 !px-4 text-sm whitespace-nowrap"
               >
                 Close {monthName}…
               </button>
@@ -246,14 +249,14 @@ export default function MiniMall() {
                 <button
                   key={p.product_id}
                   onClick={() => setSelected(p)}
-                  className={`shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl border text-xs transition-transform active:scale-95
+                  className={`shrink-0 flex items-center gap-2 px-3.5 h-11 rounded-full text-sm
                     ${p.flag === 'restock'
-                      ? 'border-gold/30 bg-gold/[0.07] text-gold'
-                      : 'border-red-400/30 bg-red-400/[0.07] text-red-300'}`}
+                      ? 'bg-cobalt/20 text-ice'
+                      : 'bg-red-400/15 text-red-200'}`}
                 >
-                  <span className="font-mono text-[10px] opacity-70">{p.bay_code}</span>
-                  <span className="font-medium">{p.name}</span>
-                  <span className="opacity-80">{p.flag === 'restock' ? 'restock' : 'print'}</span>
+                  <span className="tabular-nums text-xs opacity-75">{p.bay_code}</span>
+                  <span className="font-bold">{p.name}</span>
+                  <span className="opacity-85">{p.flag === 'restock' ? 'restock' : 'print'}</span>
                 </button>
               ))}
             </div>
@@ -284,8 +287,8 @@ export default function MiniMall() {
           {/* Sell-through ranking */}
           <Card>
             <div className="flex items-baseline justify-between mb-4">
-              <h2 className="font-display text-lg font-semibold text-white">Sell-through</h2>
-              <span className="text-[11px] text-gray-500">sold ÷ available · best to worst</span>
+              <h2 className="font-display text-lg font-bold text-white">Sell-through</h2>
+              <span className="text-xs text-gray-400">sold ÷ available, best to worst</span>
             </div>
             <SellThroughBars products={data!.products} />
           </Card>
@@ -293,16 +296,16 @@ export default function MiniMall() {
           {/* Stock detail */}
           <Card className="!p-0 overflow-hidden">
             <div className="p-4 md:p-6 pb-0 md:pb-0 flex items-baseline justify-between">
-              <h2 className="font-display text-lg font-semibold text-white">Stock</h2>
-              <span className="text-[11px] text-gray-500">Tap a row for actions</span>
+              <h2 className="font-display text-lg font-bold text-white">Stock</h2>
+              <span className="text-xs text-gray-400">Tap a row for actions</span>
             </div>
             {/* Mobile: cards */}
-            <div className="md:hidden divide-y divide-white/[0.04] mt-3">
+            <div className="md:hidden divide-y divide-line mt-3">
               {data!.products.map((p) => (
                 <button
                   key={p.product_id}
                   onClick={() => setSelected(p)}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-white/[0.03]"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-left active:bg-ink-700/40"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -311,21 +314,21 @@ export default function MiniMall() {
                         <span className={`shrink-0 w-2 h-2 rounded-full ${p.flag === 'restock' ? 'bg-gold' : 'bg-red-400'}`} />
                       )}
                     </div>
-                    <span className="text-[10px] font-mono text-gray-600">
+                    <span className="text-2xs tabular-nums text-gray-600">
                       {p.bay_code}
-                      {p.colour ? ` · ${p.colour}` : ''}
-                      {p.price !== null ? ` · ${formatCurrency(p.price)}` : ''}
+                      {p.colour ? `, ${p.colour}` : ''}
+                      {p.price !== null ? `, ${formatCurrency(p.price)}` : ''}
                     </span>
                   </div>
                   <div className="text-right shrink-0">
                     <span className="block text-sm text-white tabular-nums">{p.total_qty}</span>
-                    <span className="block text-[10px] text-gray-500 tabular-nums">
-                      {p.display_qty} out · {p.back_qty} back
+                    <span className="block text-2xs text-gray-500 tabular-nums">
+                      {p.display_qty} out, {p.back_qty} back
                     </span>
                   </div>
                   <div className="text-right shrink-0 w-14">
-                    <span className="block text-sm text-gold tabular-nums">{p.units_sold ?? '—'}</span>
-                    <span className="block text-[10px] text-gray-500">sold</span>
+                    <span className="block text-sm text-gold tabular-nums">{p.units_sold ?? '–'}</span>
+                    <span className="block text-2xs text-gray-500">sold</span>
                   </div>
                 </button>
               ))}
@@ -334,42 +337,42 @@ export default function MiniMall() {
             <div className="hidden md:block overflow-x-auto mt-2">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-widest text-gray-500">
+                  <tr className="text-2xs text-gray-500">
                     {['Bay', 'Product', 'Colour', 'Price', 'Display', 'Back', 'Total', 'Sold', 'Revenue', 'Sell-through', ''].map((h) => (
                       <th key={h} className="text-left font-medium px-6 py-2 first:pl-6 whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04]">
+                <tbody className="divide-y divide-line">
                   {data!.products.map((p) => (
                     <tr
                       key={p.product_id}
                       onClick={() => setSelected(p)}
-                      className="cursor-pointer hover:bg-white/[0.02] transition-colors"
+                      className="cursor-pointer hover:bg-ink-700/30 transition-colors"
                     >
-                      <td className="px-6 py-2.5 font-mono text-xs text-gray-500">{p.bay_code}</td>
+                      <td className="px-6 py-2.5 tabular-nums text-xs text-gray-500">{p.bay_code}</td>
                       <td className="px-6 py-2.5 text-gray-200">
                         {p.name}
-                        {p.not_for_sale && <span className="ml-2 text-[10px] text-gray-500">not for sale</span>}
+                        {p.not_for_sale && <span className="ml-2 text-2xs text-gray-500">not for sale</span>}
                       </td>
-                      <td className="px-6 py-2.5 text-gray-400 text-xs">{p.colour ?? '—'}</td>
+                      <td className="px-6 py-2.5 text-gray-400 text-xs">{p.colour ?? '–'}</td>
                       <td className="px-6 py-2.5 tabular-nums text-gray-300">
-                        {p.price !== null ? formatCurrency(p.price) : '—'}
+                        {p.price !== null ? formatCurrency(p.price) : '–'}
                       </td>
                       <td className="px-6 py-2.5 tabular-nums text-gray-200">{p.display_qty}</td>
                       <td className="px-6 py-2.5 tabular-nums text-gray-200">{p.back_qty}</td>
                       <td className="px-6 py-2.5 tabular-nums text-white">{p.total_qty}</td>
-                      <td className="px-6 py-2.5 tabular-nums text-gold">{p.units_sold ?? '—'}</td>
+                      <td className="px-6 py-2.5 tabular-nums text-gold">{p.units_sold ?? '–'}</td>
                       <td className="px-6 py-2.5 tabular-nums text-gray-200">
-                        {p.units_sold !== null ? formatCurrency(p.revenue) : '—'}
+                        {p.units_sold !== null ? formatCurrency(p.revenue) : '–'}
                       </td>
                       <td className="px-6 py-2.5 tabular-nums text-gray-300">
-                        {p.sell_through !== null ? `${Math.round(p.sell_through * 100)}%` : '—'}
+                        {p.sell_through !== null ? `${Math.round(p.sell_through * 100)}%` : '–'}
                       </td>
                       <td className="px-6 py-2.5">
                         {p.flag && (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-medium
+                            className={`px-2 py-0.5 rounded-full text-2xs font-medium
                               ${p.flag === 'restock' ? 'bg-gold/10 text-gold' : 'bg-red-400/10 text-red-300'}`}
                           >
                             {p.flag === 'restock' ? 'Restock' : 'Needs printing'}

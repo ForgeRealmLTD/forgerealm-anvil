@@ -20,7 +20,7 @@ function getAuthHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-// Raw fetch that does not engage the offline layer — used internally by the
+// Raw fetch that does not engage the offline layer, used internally by the
 // queue drainer so we don't recurse.
 async function rawFetch(path: string, init: RequestInit): Promise<Response> {
   return fetch(`${BASE}${path}`, {
@@ -118,7 +118,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
       return synthetic as T;
     }
 
-    // Generic mutation queue (PUT for stock setup etc could land here too —
+    // Generic mutation queue (PUT for stock setup etc could land here too,
     // but we don't synthesise their responses, callers should already have
     // optimistic state).
     enqueue({ method: 'POST', path, body });
@@ -228,7 +228,7 @@ function lookupProductInfo(productId: string | undefined): { product_name?: stri
 }
 
 function updateCachedSaleById(saleId: string, updater: (sale: any) => any) {
-  // We don't know the session id from a sale id alone — scan all cached sales lists.
+  // We don't know the session id from a sale id alone, scan all cached sales lists.
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
     if (!key || !key.startsWith('offline:cache:/sales/session/')) continue;

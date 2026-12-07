@@ -11,7 +11,7 @@ interface Props {
 }
 
 // One plotted point: a lone stall, or a multi-stall event day collapsed into
-// a single point whose value is the AVERAGE of its stalls' revenues — so a
+// a single point whose value is the AVERAGE of its stalls' revenues, so a
 // two-stall day stays comparable with single-stall days instead of
 // double-counting.
 interface ChartPoint {
@@ -138,51 +138,33 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
 
   return (
     <motion.div
-      className="card mb-4 relative overflow-hidden"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.05 }}
+      className="card mb-4 relative !p-5"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
     >
-      {/* Layered background gradients for depth */}
-      <div
-        aria-hidden
-        className="absolute inset-0 pointer-events-none opacity-70"
-        style={{
-          background:
-            'radial-gradient(ellipse 80% 60% at 80% 0%, rgba(212, 168, 67, 0.10), transparent 60%), radial-gradient(ellipse 60% 50% at 0% 100%, rgba(212, 168, 67, 0.04), transparent 70%)',
-        }}
-      />
-
-      <div className="relative flex items-end justify-between mb-5">
+      <div className="relative flex items-start justify-between gap-4 mb-5">
         <div>
-          <h3 className="text-white font-semibold text-sm flex items-center gap-2">
-            Stall Comparison
-            <motion.span
-              className="inline-block w-1.5 h-1.5 rounded-full bg-gold"
-              animate={{ opacity: [0.4, 1, 0.4], scale: [1, 1.3, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            />
-          </h3>
-          <p className="text-[11px] text-gray-500 mt-0.5">
-            Revenue across all {data.length} sessions &middot; multi-stall days averaged
+          <h3 className="font-display text-lg font-bold text-white">Stall Comparison</h3>
+          <p className="text-sm text-gray-400 mt-0.5">
+            Revenue across all {data.length} sessions, multi-stall days averaged
           </p>
         </div>
         <div className="flex items-center gap-3">
           {isBest && (
             <motion.span
-              className="text-[10px] font-semibold uppercase tracking-wider text-gold bg-gradient-to-r from-gold/15 to-gold/5 border border-gold/30 px-2 py-0.5 rounded-full"
+              className="text-xs font-bold text-ink-950 bg-gold px-2.5 py-1 rounded-full whitespace-nowrap"
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.4, type: 'spring', stiffness: 380, damping: 22 }}
-              style={{ boxShadow: '0 0 12px rgba(212, 168, 67, 0.25)' }}
+              transition={{ delay: 0.2, type: 'spring', stiffness: 380, damping: 22 }}
             >
               Top stall
             </motion.span>
           )}
           <div className="text-right">
-            <p className="text-[10px] text-gray-500 uppercase tracking-wider">vs Average</p>
+            <p className="text-xs text-gray-400 whitespace-nowrap">vs Average</p>
             <p
-              className={`text-sm font-bold tabular-nums ${
+              className={`num text-2xl leading-tight ${
                 vsAvg >= 0 ? 'text-green-400' : 'text-red-400'
               }`}
             >
@@ -201,7 +183,7 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
             return (
               <span
                 key={v}
-                className="absolute right-1 -translate-y-1/2 text-[9px] text-gray-500 tabular-nums"
+                className="absolute right-1 -translate-y-1/2 text-xs text-gray-400 tabular-nums"
                 style={{ top: `${y}%` }}
               >
                 {formatTick(v)}
@@ -227,7 +209,7 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
                   x2="100"
                   y1={y}
                   y2={y}
-                  stroke="rgba(255,255,255,0.05)"
+                  stroke="rgba(148,172,230,0.12)"
                   strokeWidth="0.4"
                   vectorEffect="non-scaling-stroke"
                 />
@@ -241,19 +223,32 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
                 x2="100"
                 y1={avgY}
                 y2={avgY}
-                stroke="rgba(212, 168, 67, 0.35)"
-                strokeWidth="0.6"
-                strokeDasharray="2 2"
+                stroke="rgba(214, 230, 255, 0.45)"
+                strokeWidth="1"
+                strokeDasharray="3 4"
                 vectorEffect="non-scaling-stroke"
               />
             )}
+
+            {/* Soft fill under the line so the shape of the season reads at a glance */}
+            <defs>
+              <linearGradient id="stall-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor="#f2b33d" stopOpacity="0.26" />
+                <stop offset="100%" stopColor="#f2b33d" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d={`${linePath} L ${positions[positions.length - 1].x} ${Y_BOT} L ${positions[0].x} ${Y_BOT} Z`}
+              fill="url(#stall-fill)"
+              stroke="none"
+            />
 
             {/* Solid gold line through every data point */}
             <motion.path
               d={linePath}
               fill="none"
-              stroke="#d4a843"
-              strokeWidth="2"
+              stroke="#f2b33d"
+              strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
@@ -269,8 +264,8 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
             const isCurrent = i === currentIdx;
             const isHovered = hoverIdx === i;
             const title = p.isGroup
-              ? `${p.name} · avg of ${p.sessions.length} stalls · ${formatCurrency(p.revenue)}`
-              : `${p.name}${p.location ? ` · ${p.location}` : ''} · ${formatCurrency(p.revenue)}`;
+              ? `${p.name}, avg of ${p.sessions.length} stalls, ${formatCurrency(p.revenue)}`
+              : `${p.name}${p.location ? `, ${p.location}` : ''}, ${formatCurrency(p.revenue)}`;
             return (
               <motion.button
                 key={p.key}
@@ -285,46 +280,24 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
                 title={title}
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.4 + i * 0.05, duration: 0.35, ease: 'backOut' }}
+                transition={{ delay: 0.1 + i * 0.03, duration: 0.25, ease: 'backOut' }}
                 whileHover={isCurrent ? {} : { scale: 1.35 }}
               >
                 {isCurrent ? (
                   <span className="relative flex items-center justify-center">
                     {/* Layered halos */}
-                    <motion.span
-                      className="absolute w-8 h-8 rounded-full bg-gold/15"
-                      animate={{ scale: [1, 1.6, 1], opacity: [0.4, 0, 0.4] }}
-                      transition={{ duration: 2.4, repeat: Infinity }}
-                    />
-                    <motion.span
-                      className="absolute w-5 h-5 rounded-full bg-gold/30"
-                      animate={{ scale: [1, 1.45, 1], opacity: [0.6, 0.1, 0.6] }}
-                      transition={{ duration: 2.4, repeat: Infinity, delay: 0.6 }}
-                    />
-                    <span
-                      className="block w-3 h-3 rounded-full bg-gold-light"
-                      style={{ boxShadow: '0 0 14px rgba(212, 168, 67, 0.9)' }}
-                    />
+                    <span className="absolute w-7 h-7 rounded-full bg-gold/20" />
+                    <span className="block w-3.5 h-3.5 rounded-full bg-gold-light ring-[3px] ring-ink-900" />
                   </span>
                 ) : p.isGroup ? (
                   // Grouped day: ring-style dot so multi-stall points read
                   // differently from single stalls.
                   <span
-                    className="block w-2.5 h-2.5 rounded-full border-2 border-gold-light bg-navy transition-shadow"
-                    style={{
-                      boxShadow: isHovered
-                        ? '0 0 12px rgba(212, 168, 67, 0.7)'
-                        : '0 0 6px rgba(212, 168, 67, 0.4)',
-                    }}
+                    className={`block w-3 h-3 rounded-full border-2 border-gold-light bg-ink-900 ${isHovered ? 'ring-4 ring-gold/25' : ''}`}
                   />
                 ) : (
                   <span
-                    className="block w-2 h-2 rounded-full bg-gold-light transition-shadow"
-                    style={{
-                      boxShadow: isHovered
-                        ? '0 0 12px rgba(212, 168, 67, 0.7)'
-                        : '0 0 6px rgba(212, 168, 67, 0.4)',
-                    }}
+                    className={`block w-2.5 h-2.5 rounded-full bg-gold-light ring-2 ring-ink-900 ${isHovered ? 'outline outline-4 outline-gold/25' : ''}`}
                   />
                 )}
               </motion.button>
@@ -345,33 +318,33 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
                   left: `${focusPt.x}%`,
                   top: focusPt.y < 35 ? `${focusPt.y + 8}%` : undefined,
                   bottom: focusPt.y < 35 ? undefined : `${100 - focusPt.y + 8}%`,
-                  transform: `translateX(${translateX})`,
+                  x: translateX,
                 }}
-                initial={{ opacity: 0, scale: 0.9, y: focusPt.y < 35 ? -4 : 4 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
+                initial={{ opacity: 0, y: focusPt.y < 35 ? -4 : 4 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18, ease: 'easeOut' }}
               >
-                <div className="bg-navy-light/95 backdrop-blur-md border border-gold/25 rounded-lg shadow-card px-2.5 py-1.5 whitespace-nowrap">
-                  <p className="text-[9px] uppercase tracking-wider text-gray-500 leading-tight">
+                <div className="bg-ink-950 border border-line-strong rounded-key shadow-float px-3 py-2 whitespace-nowrap">
+                  <p className="text-xs text-gray-400 leading-tight">
                     {new Date(focusPoint.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </p>
-                  <p className="text-xs font-semibold text-white leading-tight max-w-[160px] truncate">
+                  <p className="text-sm font-bold text-white leading-snug max-w-[180px] truncate">
                     {focusPoint.name}
                   </p>
                   {focusPoint.isGroup && (
                     <div className="mt-0.5 space-y-px">
                       {focusPoint.sessions.map(s => (
-                        <p key={s.id} className="text-[10px] text-gray-400 leading-tight flex items-center justify-between gap-3">
+                        <p key={s.id} className="text-xs text-gray-400 leading-snug flex items-center justify-between gap-3">
                           <span className="max-w-[120px] truncate">{s.name}</span>
                           <span className="tabular-nums text-gray-300">{formatCurrency(revenueOf(s))}</span>
                         </p>
                       ))}
                     </div>
                   )}
-                  <p className="text-sm font-bold text-gold leading-tight tabular-nums">
+                  <p className="num text-lg text-gold leading-tight mt-0.5">
                     {formatCurrency(focusPoint.revenue)}
                     {focusPoint.isGroup && (
-                      <span className="ml-1 text-[9px] font-medium text-gray-500 uppercase tracking-wide">
+                      <span className="ml-1.5 text-xs font-medium text-gray-400 tracking-normal font-sans">
                         avg of {focusPoint.sessions.length}
                       </span>
                     )}
@@ -383,7 +356,7 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
         </div>
       </div>
 
-      <div className="relative mt-2 h-3 w-full pl-14 pr-6">
+      <div className="relative mt-2 h-4 w-full pl-14 pr-6">
         <div className="relative w-full h-full">
           {data.map((p, i) => {
             const pt = positions[i];
@@ -406,12 +379,14 @@ export default function StallComparison({ sessions, currentSessionId }: Props) {
             return (
               <span
                 key={p.key}
-                className={`absolute -translate-x-1/2 text-[10px] whitespace-nowrap transition-colors duration-200 ${
+                className={`absolute -translate-x-1/2 text-xs whitespace-nowrap transition-colors duration-200 ${
+                  data.length > 4 && i % 2 === 1 && !isCurrent && !isFocused ? 'hidden sm:inline ' : ''
+                }${
                   isCurrent
-                    ? 'text-gold-light font-semibold'
+                    ? 'text-gold-light font-bold'
                     : isFocused
-                      ? 'text-gold'
-                      : 'text-gray-500'
+                      ? 'text-white'
+                      : 'text-gray-400'
                 }`}
                 style={{ left: `${pt.x}%` }}
               >

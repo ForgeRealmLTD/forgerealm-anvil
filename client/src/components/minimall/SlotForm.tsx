@@ -23,13 +23,13 @@ interface SlotFormProps {
 }
 
 const inputCls =
-  'w-full h-11 rounded-lg bg-white/[0.04] border border-white/[0.08] px-3 text-sm text-white ' +
+  'w-full h-11 rounded-lg bg-ink-700/50 border border-line px-3 text-sm text-white ' +
   'focus:border-gold/50 focus:outline-none focus:ring-1 focus:ring-gold/30 placeholder:text-gray-600';
 
-const labelCls = 'text-[11px] text-gray-500';
+const labelCls = 'text-xs text-gray-500';
 
 // Add or edit a bay on the MM12 shelf. Everything a bay needs lives here:
-// where it sits, what's in it, the Mini Mall price, and both stock counts —
+// where it sits, what's in it, the Mini Mall price, and both stock counts , 
 // so laying out the shelf is one pass through this form rather than a tour of
 // four screens. "Save & add next" keeps it open and advances the bay number.
 export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose, onChanged }: SlotFormProps) {
@@ -208,7 +208,7 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] bg-ink-950/75"
         onClick={onClose}
       />
       <motion.div
@@ -218,7 +218,7 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 380, damping: 40 }}
         className="fixed z-[80] inset-x-0 bottom-0 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:bottom-auto md:top-1/2 md:-translate-y-1/2
-          bg-card border border-white/[0.08] rounded-t-2xl md:rounded-2xl shadow-glass
+          glass rounded-t-sheet md:rounded-sheet
           max-h-[92vh] overflow-y-auto md:w-[30rem]"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.25rem)' }}
       >
@@ -226,14 +226,14 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
         <div className="p-5 space-y-3.5">
           <div className="flex items-start justify-between">
             <div>
-              <h3 className="font-display text-xl font-semibold text-white">
+              <h3 className="font-display text-xl font-bold text-white">
                 {editing ? `Edit ${editing.bay_code}` : preset ? `A bay for ${preset.name}` : 'Add a bay'}
               </h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5">
                 {editing
                   ? 'Bay position, product, price and both stock counts.'
                   : preset
-                    ? `${preset.back_qty} in the back already — pick where it goes on the shelf.`
+                    ? `${preset.back_qty} in the back already. Pick where it goes on the shelf.`
                     : 'MM12 shelf position and what sits in it.'}
               </p>
             </div>
@@ -269,7 +269,7 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
               />
             </label>
           </div>
-          {bayTaken && <p className="text-[11px] text-red-300 -mt-1.5">Bay MM12.{form.bay_number} already exists.</p>}
+          {bayTaken && <p className="text-xs text-red-300 -mt-1.5">Bay MM12.{form.bay_number} already exists.</p>}
 
           {/* Product */}
           <div className="relative">
@@ -282,7 +282,7 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
               className={inputCls}
             />
             {form.product_id && !pickerOpen && (
-              <span className="absolute right-3 top-[1.85rem] text-[10px] text-emerald-300">existing</span>
+              <span className="absolute right-3 top-[1.85rem] text-2xs text-emerald-300">existing</span>
             )}
             {pickerOpen && (
               <div className="absolute z-10 left-0 right-0 mt-1 rounded-xl bg-card border border-white/[0.1] shadow-glass overflow-hidden">
@@ -292,7 +292,7 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
                     className="w-full text-left px-3 py-2.5 hover:bg-white/[0.05] flex items-center justify-between gap-2"
                   >
                     <span className="text-xs text-gray-200 truncate">{p.name}</span>
-                    <span className="text-[10px] text-gray-600 shrink-0">{p.category || '—'}</span>
+                    <span className="text-2xs text-gray-600 shrink-0">{p.category || '–'}</span>
                   </button>
                 ))}
                 {productQuery.trim() && !exactMatch && (
@@ -304,7 +304,7 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
                   </button>
                 )}
                 {matches.length === 0 && !productQuery.trim() && (
-                  <p className="px-3 py-2.5 text-[11px] text-gray-600">Start typing to search or create.</p>
+                  <p className="px-3 py-2.5 text-xs text-gray-600">Start typing to search or create.</p>
                 )}
               </div>
             )}
@@ -356,9 +356,9 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
             <input
               type="checkbox" checked={form.not_for_sale}
               onChange={(e) => set('not_for_sale', e.target.checked)}
-              className="accent-[#d4a843] w-4 h-4"
+              className="accent-[#f2b33d] w-4 h-4"
             />
-            Display only — not for sale
+            Display only, not for sale
           </label>
 
           {error && <p className="text-xs text-red-300">{error}</p>}
@@ -368,7 +368,7 @@ export default function SlotForm({ editing, preset, slots, slotsPerTier, onClose
                 initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                 className="text-xs text-emerald-300"
               >
-                {justSaved} — next bay ready.
+                {justSaved}. Next bay ready.
               </motion.p>
             )}
           </AnimatePresence>

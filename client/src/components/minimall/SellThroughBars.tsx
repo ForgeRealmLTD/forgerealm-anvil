@@ -14,39 +14,32 @@ export default function SellThroughBars({ products }: SellThroughBarsProps) {
 
   if (ranked.length === 0) {
     return (
-      <p className="text-sm text-gray-500 py-6 text-center">
+      <p className="text-sm text-gray-400 py-6">
         Sell-through appears once the month has an opening count.
       </p>
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       {ranked.map((p, i) => {
         const pct = Math.round((p.sell_through ?? 0) * 100);
         return (
           <div key={p.product_id} className="flex items-center gap-3">
             <div className="w-32 md:w-44 shrink-0 text-right">
-              <span className="block text-xs text-gray-300 truncate">{p.name}</span>
-              <span className="block text-[10px] font-mono text-gray-600">{p.bay_code}</span>
+              <span className="block text-sm font-medium text-gray-100 truncate">{p.name}</span>
+              <span className="block text-2xs tabular-nums text-gray-500">{p.bay_code}</span>
             </div>
-            <div className="flex-1 h-5 rounded-md bg-white/[0.03] overflow-hidden">
+            <div className="flex-1 h-6 rounded-md bar-track overflow-hidden">
               <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.max(pct, 2)}%` }}
-                transition={{ delay: i * 0.03, duration: 0.5, ease: 'easeOut' }}
-                className="h-full rounded-md"
-                style={{
-                  background:
-                    pct >= 60
-                      ? 'linear-gradient(90deg, #b8912e, #ffc45e)'
-                      : pct >= 30
-                        ? 'linear-gradient(90deg, #8a6d23, #d4a843)'
-                        : 'linear-gradient(90deg, #2a3649, #4a5568)',
-                }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: Math.min(i * 0.02, 0.4), duration: 0.45, ease: [0.2, 0.9, 0.25, 1] }}
+                className={`h-full rounded-md origin-left ${pct >= 60 ? 'bar-fill' : pct >= 30 ? 'bar-fill-warm' : 'bar-fill-quiet'}`}
+                style={{ width: `${Math.max(pct, 2)}%` }}
               />
             </div>
-            <span className="w-12 shrink-0 text-sm font-display font-semibold tabular-nums text-gray-200">
+            <span className="w-12 shrink-0 text-base num text-white text-right">
               {pct}%
             </span>
           </div>

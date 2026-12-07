@@ -7,7 +7,7 @@ interface MonthSelectorProps {
 }
 
 // Shared ‹ Month Year › control for the Mini Mall and Expenses tabs.
-// Big Lora label so the month reads like part of the dashboard, not a filter.
+// Big display label so the month reads like part of the dashboard, not a filter.
 export default function MonthSelector({ value, onChange }: MonthSelectorProps) {
   const atCurrent = value >= currentMonth();
 
@@ -16,10 +16,10 @@ export default function MonthSelector({ value, onChange }: MonthSelectorProps) {
       onClick={() => !disabled && onChange(shiftMonth(value, dir))}
       disabled={disabled}
       aria-label={dir === -1 ? 'Previous month' : 'Next month'}
-      className={`w-11 h-11 md:w-9 md:h-9 rounded-xl flex items-center justify-center border transition-all duration-200
+      className={`w-11 h-11 md:w-10 md:h-10 rounded-key flex items-center justify-center border
         ${disabled
-          ? 'border-white/[0.04] text-gray-700 cursor-default'
-          : 'border-white/[0.08] text-gray-400 hover:text-gold hover:border-gold/40 hover:shadow-glow-gold-sm active:scale-95'}`}
+          ? 'border-line text-gray-700 cursor-default'
+          : 'border-line bg-ink-700/60 text-gray-200 hover:text-white hover:border-cobalt-light/60'}`}
     >
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -31,7 +31,7 @@ export default function MonthSelector({ value, onChange }: MonthSelectorProps) {
   return (
     <div className="flex items-center gap-2 md:gap-3">
       {arrow(-1, false)}
-      <div className="relative w-44 md:w-52 text-center overflow-hidden">
+      <div className="relative w-40 md:w-52 text-center overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={value}
@@ -39,7 +39,7 @@ export default function MonthSelector({ value, onChange }: MonthSelectorProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="block font-display text-xl md:text-2xl font-semibold text-white"
+            className="block font-display text-xl md:text-2xl font-bold text-white"
           >
             {monthLabel(value)}
           </motion.span>

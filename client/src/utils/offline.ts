@@ -1,5 +1,5 @@
 // Offline support: cache read responses + queue writes when offline.
-// Designed to be invisible to the rest of the app — api.ts wraps fetch
+// Designed to be invisible to the rest of the app, api.ts wraps fetch
 // with these helpers, so components do not need to know about offline mode.
 
 const CACHE_PREFIX = 'offline:cache:';
@@ -21,7 +21,7 @@ export function writeCache<T>(path: string, value: T): void {
   try {
     localStorage.setItem(CACHE_PREFIX + path, JSON.stringify(value));
   } catch {
-    // Quota exceeded etc — fail silently
+    // Quota exceeded etc, fail silently
   }
 }
 
@@ -73,7 +73,7 @@ export function enqueue(mutation: Omit<QueuedMutation, 'id' | 'createdAt'>): Que
 
 // When a user edits/deletes a sale that is still queued (i.e. its id starts
 // with `local-`), rewrite the existing queue entry instead of pushing a new
-// one — so we never try to PATCH a sale id the server doesn't know about.
+// one, so we never try to PATCH a sale id the server doesn't know about.
 export function patchQueuedCreate(tempId: string, bodyPatch: Record<string, unknown>): boolean {
   const queue = readQueue();
   const idx = queue.findIndex((m) => m.tempId === tempId && m.method === 'POST');
@@ -168,7 +168,7 @@ export async function drainQueue(
       });
 
       if (!res.ok) {
-        // Treat 4xx as terminal — drop the entry so we don't loop forever
+        // Treat 4xx as terminal, drop the entry so we don't loop forever
         // on a poison message. 5xx leaves it for the next retry.
         if (res.status >= 400 && res.status < 500) {
           console.warn('[offline] Dropping queued mutation that returned 4xx:', entry, await res.text());

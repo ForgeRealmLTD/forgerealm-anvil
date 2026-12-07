@@ -63,24 +63,19 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Branding */}
-      <NavLink to="/" onClick={onCloseMobile} className="flex items-center gap-3 px-5 pt-6 pb-4 group">
-        <img src="/logo.png" alt="ForgeRealm" className="w-9 h-9 rounded-lg object-cover" />
+      <NavLink to="/" onClick={onCloseMobile} className="md:hidden flex items-center gap-3 px-5 pt-6 pb-4 group">
+        <img src="/logo.png" alt="ForgeRealm" className="w-10 h-10 rounded-[12px] object-cover ring-1 ring-line-strong" />
         <div>
-          <h1
-            className="text-xl font-bold group-hover:brightness-110 transition-all"
-            style={{ backgroundImage: 'linear-gradient(135deg, #d4a843, #e4c373)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontFamily: "'Sora', sans-serif" }}
-          >
-            ForgeRealm
-          </h1>
-          <p className="text-gray-600 text-xs mt-0.5 tracking-wide">Point of Sale</p>
+          <h1 className="font-display text-xl font-bold text-white leading-none">ForgeRealm</h1>
+          <p className="text-gray-400 text-xs mt-1">Point of Sale</p>
         </div>
       </NavLink>
 
       {/* New Session Button */}
-      <div className="px-4 pb-3">
+      <div className="px-4 pb-3 md:pt-4">
         <motion.button
           onClick={() => setShowNewForm(!showNewForm)}
-          className="btn-gold w-full text-sm flex items-center justify-center gap-2"
+          className="btn-gold w-full h-12 text-sm flex items-center justify-center gap-2"
           whileTap={{ scale: 0.97 }}
         >
           <motion.svg
@@ -108,7 +103,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
             className="overflow-hidden"
             onSubmit={handleCreateSession}
           >
-            <div className="mx-4 mb-3 p-3 bg-white/[0.03] rounded-xl border border-white/[0.06] space-y-2">
+            <div className="mx-4 mb-3 p-3 bg-ink-800 rounded-2xl border border-line space-y-2">
               <input
                 type="text"
                 placeholder="Session name"
@@ -138,10 +133,10 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                 rows={2}
               />
               <div className="flex gap-2">
-                <button type="submit" disabled={creating} className="btn-gold flex-1 text-xs !py-2">
+                <button type="submit" disabled={creating} className="btn-gold flex-1 text-sm !py-2.5">
                   {creating ? 'Creating...' : 'Start'}
                 </button>
-                <button type="button" onClick={() => setShowNewForm(false)} className="btn-outline flex-1 text-xs !py-2">
+                <button type="button" onClick={() => setShowNewForm(false)} className="btn-outline flex-1 text-sm !py-2.5">
                   Cancel
                 </button>
               </div>
@@ -155,8 +150,8 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         {/* Active Sessions */}
         {activeClusters.length > 0 && (
           <div className="mb-4">
-            <h3 className="section-title text-gold px-3 mb-1.5 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <h3 className="section-title px-3 mb-2 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
               Active
             </h3>
             <div className="space-y-0.5">
@@ -177,8 +172,8 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         {/* Past Sessions */}
         {closedClusters.length > 0 && (
           <div className="mb-4">
-            <h3 className="section-title text-gray-600 px-3 mb-1.5">
-              Past Sessions
+            <h3 className="section-title !text-gray-400 px-3 mb-2 mt-5">
+              Past sessions
             </h3>
             <div className="space-y-0.5">
               {closedClusters.map(c => (
@@ -200,15 +195,15 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         )}
 
         {!loading && sessions.length === 0 && !showNewForm && (
-          <div className="text-center text-gray-600 py-6 px-4">
+          <div className="text-gray-400 py-6 px-4">
             <p className="text-sm">No sessions yet</p>
-            <p className="text-xs mt-1 text-gray-700">Create your stall session</p>
+            <p className="text-xs mt-1 text-gray-500">Create your stall session</p>
           </div>
         )}
       </div>
 
       {/* Bottom: Home + Products Links */}
-      <div className="border-t border-white/[0.06] px-2 py-3 space-y-0.5">
+      <div className="border-t border-line px-2 py-3 space-y-0.5">
         <NavLink
           to="/"
           end
@@ -254,7 +249,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
           <span className="flex-1 text-left">Sign Out</span>
-          {username && <span className="text-xs text-gray-600">{username}</span>}
+          {username && <span className="text-xs text-gray-500">{username}</span>}
         </button>
       </div>
     </div>
@@ -268,20 +263,20 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
     }
     const total = clusterTotalRevenue(cluster);
     return (
-      <div className="rounded-xl border border-gold/20 bg-gold/[0.04] p-1">
+      <div className="rounded-2xl border border-line bg-ink-800/70 p-1">
         <div className="flex items-center justify-between gap-2 px-3 pt-1.5 pb-1">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5">
-              <svg className="w-3.5 h-3.5 text-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3.5 h-3.5 text-cobalt-light flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
-              <span className="font-semibold text-sm text-gold truncate">{cluster.group.name}</span>
+              <span className="font-bold text-sm text-gray-100 truncate">{cluster.group.name}</span>
             </div>
-            <span className="text-xs text-gray-600">
-              {cluster.sessions.length} stalls &middot; {formatDate(cluster.group.date)}
+            <span className="text-xs text-gray-500">
+              {cluster.sessions.length} stalls, {formatDate(cluster.group.date)}
             </span>
           </div>
-          <span className="text-xs font-semibold text-gold flex-shrink-0">
+          <span className="num text-sm font-bold text-gold flex-shrink-0">
             {formatCurrency(total)}
           </span>
         </div>
@@ -311,17 +306,16 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
             {isActive && (
               <span className="w-2 h-2 rounded-full bg-green-400 flex-shrink-0" style={{ boxShadow: '0 0 10px rgba(74, 222, 128, 0.4)' }} />
             )}
-            <span className="font-medium text-sm text-white truncate">{session.name}</span>
+            <span className="font-semibold text-sm text-gray-100 truncate">{session.name}</span>
           </div>
-          <div className="flex items-center gap-1.5 mt-0.5">
+          <div className="flex items-center gap-2 mt-0.5">
             {session.location && (
               <span className="text-xs text-gray-500 truncate">{session.location}</span>
             )}
-            {session.location && <span className="text-gray-700 text-xs">&middot;</span>}
-            <span className="text-xs text-gray-600">{formatDate(session.date)}</span>
+            <span className="text-xs text-gray-500 whitespace-nowrap">{formatDate(session.date)}</span>
           </div>
         </div>
-        <span className="text-xs font-semibold text-gold flex-shrink-0">
+        <span className="num text-sm font-semibold text-gold/90 flex-shrink-0">
           {formatCurrency(revenue)}
         </span>
       </NavLink>

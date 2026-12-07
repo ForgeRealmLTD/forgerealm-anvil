@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { spring } from './ui/motion';
 import { apiGet, apiPost } from '../utils/api';
 import { usePolling } from '../utils/usePolling';
 import { formatCurrency } from '../utils/currency';
@@ -189,31 +190,25 @@ export default function PendingAllocator({ sessionId, products, onAllocated }: P
         <motion.button
           type="button"
           onClick={() => setShowQueue(true)}
-          className="w-full mb-4 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-gold/30 bg-gradient-to-r from-gold/15 to-gold/5 text-left transition-all hover:from-gold/20 hover:to-gold/10"
-          initial={{ opacity: 0, y: -10 }}
+          className="w-full mb-4 rounded-panel px-4 py-3 flex items-center justify-between gap-3 border border-gold/40 bg-gold/10 text-left hover:bg-gold/15"
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          style={{ boxShadow: '0 0 18px rgba(212, 168, 67, 0.12)' }}
+          transition={spring.snap}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <motion.span
-              className="w-9 h-9 rounded-xl bg-gold/20 border border-gold/30 flex items-center justify-center flex-shrink-0"
-              animate={{ scale: [1, 1.08, 1] }}
-              transition={{ duration: 1.4, repeat: Infinity }}
-            >
-              <svg className="w-4 h-4 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-              </svg>
-            </motion.span>
+            <span className="num min-w-[2.5rem] h-10 px-2 rounded-xl bg-gold text-ink-950 text-lg flex items-center justify-center flex-shrink-0">
+              {pending.length}
+            </span>
             <div className="min-w-0">
-              <p className="text-xs text-gold font-semibold uppercase tracking-wider">
+              <p className="text-sm text-white font-bold">
                 SumUp card transaction{pending.length === 1 ? '' : 's'} pending
               </p>
-              <p className="text-[11px] text-gray-400 mt-0.5">
-                {pending.length} waiting · {formatCurrency(pendingTotal)} total · tap to allocate
+              <p className="text-sm text-gray-300 mt-0.5">
+                {formatCurrency(pendingTotal)} waiting. Tap to allocate
               </p>
             </div>
           </div>
-          <svg className="w-4 h-4 text-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-gold flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </motion.button>
@@ -222,28 +217,28 @@ export default function PendingAllocator({ sessionId, products, onAllocated }: P
       {/* Allocation-in-progress strip */}
       {allocating && (
         <motion.div
-          className="w-full mb-4 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-gold/40 bg-gradient-to-r from-gold/20 to-gold/10"
-          initial={{ opacity: 0, y: -10 }}
+          className="w-full mb-4 rounded-panel px-4 py-3 flex items-center justify-between gap-3 border border-gold/40 bg-gold/10"
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          style={{ boxShadow: '0 0 18px rgba(212, 168, 67, 0.18)' }}
+          transition={spring.snap}
         >
           <div className="min-w-0">
-            <p className="text-[10px] text-gold/80 font-semibold uppercase tracking-wider">
-              Allocating SumUp · {formatCurrency(target)}
+            <p className="text-sm text-white font-bold">
+              Allocating SumUp, {formatCurrency(target)}
             </p>
-            <p className="text-[11px] text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-400 mt-0.5">
               {new Date(allocating.sumup_timestamp).toLocaleTimeString('en-GB', {
                 hour: '2-digit',
                 minute: '2-digit',
               })}
-              {allocating.card_type && ` · ${allocating.card_type}`}
+              {allocating.card_type && `, ${allocating.card_type}`}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] text-gray-500">
+            <p className="text-xs text-gray-400">
               {matches ? '' : delta < 0 ? `Short by ${formatCurrency(-delta)}` : `Over by ${formatCurrency(delta)}`}
             </p>
-            <p className={`text-sm font-bold tabular-nums ${matches ? 'text-green-400' : delta < 0 ? 'text-orange-400' : 'text-red-400'}`}>
+            <p className={`num text-lg ${matches ? 'text-emerald-300' : delta < 0 ? 'text-orange-300' : 'text-red-300'}`}>
               {formatCurrency(cartTotal.value)}
               {matches && ' ✓'}
             </p>
@@ -255,63 +250,63 @@ export default function PendingAllocator({ sessionId, products, onAllocated }: P
       <AnimatePresence>
         {showQueue && (
           <motion.div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-0 md:p-4"
+            className="fixed inset-0 bg-ink-950/75 z-[70] flex items-end md:items-center justify-center p-0 md:p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setShowQueue(false)}
           >
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 48 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 40 }}
-              transition={{ duration: 0.22 }}
+              exit={{ opacity: 0, y: 48, transition: { duration: 0.16 } }}
+              transition={spring.sheet}
               onClick={e => e.stopPropagation()}
-              className="card w-full max-w-lg max-h-[80vh] flex flex-col rounded-b-none md:rounded-2xl"
+              className="glass p-5 w-full max-w-lg max-h-[80vh] flex flex-col rounded-t-sheet md:rounded-sheet"
             >
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="font-semibold text-gold text-sm">Pending SumUp transactions</h3>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
-                    {pending.length} waiting · {formatCurrency(pendingTotal)} total
+                  <h3 className="font-display text-xl font-bold text-white">Pending SumUp transactions</h3>
+                  <p className="text-sm text-gray-400 mt-0.5">
+                    {pending.length} waiting, {formatCurrency(pendingTotal)} total
                   </p>
                 </div>
-                <button onClick={() => setShowQueue(false)} className="text-gray-500 hover:text-white p-1" aria-label="Close">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button onClick={() => setShowQueue(false)} className="w-10 h-10 -mr-2 flex items-center justify-center rounded-lg text-gray-400 hover:text-white hover:bg-white/5" aria-label="Close">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
 
-              <div className="overflow-y-auto flex-1 -mx-1 px-1 space-y-2">
+              <div className="overflow-y-auto flex-1 -mx-1 px-1 divide-y divide-line">
                 {[...pending]
                   .sort((a, b) => new Date(a.sumup_timestamp).getTime() - new Date(b.sumup_timestamp).getTime())
                   .map(p => (
-                    <div key={p.id} className="card !p-3 flex items-center justify-between gap-3">
+                    <div key={p.id} className="py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-base font-bold text-gold tabular-nums">{formatCurrency(amount(p))}</p>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="num text-xl text-gold leading-tight">{formatCurrency(amount(p))}</p>
+                        <p className="text-xs text-gray-400 mt-0.5">
                           {new Date(p.sumup_timestamp).toLocaleString('en-GB', {
                             day: 'numeric',
                             month: 'short',
                             hour: '2-digit',
                             minute: '2-digit',
                           })}
-                          {p.card_type && ` · ${p.card_type}`}
+                          {p.card_type && `, ${p.card_type}`}
                         </p>
                       </div>
                       <div className="flex gap-2 flex-shrink-0">
                         <button
                           onClick={() => dismissPending(p)}
-                          className="btn-outline !px-3 !py-1.5 text-xs text-gray-400 hover:text-red-400 hover:border-red-400/30"
+                          className="h-10 px-3 rounded-key text-sm font-semibold text-gray-400 hover:text-red-300 hover:bg-red-400/10"
                         >
                           Dismiss
                         </button>
                         <button
                           onClick={() => startAllocating(p)}
-                          className="btn-gold !px-3 !py-1.5 text-xs"
+                          className="btn-gold h-10 !py-0 !px-4 text-sm"
                         >
-                          Allocate →
+                          Allocate
                         </button>
                       </div>
                     </div>
@@ -326,35 +321,35 @@ export default function PendingAllocator({ sessionId, products, onAllocated }: P
       <AnimatePresence>
         {allocating && (
           <motion.div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end md:items-center justify-center p-0 md:p-4"
+            className="fixed inset-0 bg-ink-950/80 z-[70] flex items-end md:items-center justify-center p-0 md:p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 48 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 40 }}
-              transition={{ duration: 0.22 }}
-              className="card w-full max-w-2xl max-h-[92vh] md:max-h-[88vh] flex flex-col rounded-b-none md:rounded-2xl"
+              exit={{ opacity: 0, y: 48, transition: { duration: 0.16 } }}
+              transition={spring.sheet}
+              className="glass p-5 w-full max-w-2xl max-h-[92vh] md:max-h-[88vh] flex flex-col rounded-t-sheet md:rounded-sheet"
             >
               {/* Header with target */}
               <div className="flex items-center justify-between mb-3 gap-3">
                 <div>
-                  <h3 className="font-semibold text-gold text-sm">Allocate SumUp transaction</h3>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
+                  <h3 className="font-display text-xl font-bold text-white">Allocate SumUp transaction</h3>
+                  <p className="text-sm text-gray-400 mt-0.5">
                     {new Date(allocating.sumup_timestamp).toLocaleString('en-GB', {
                       day: 'numeric',
                       month: 'short',
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
-                    {allocating.card_type && ` · ${allocating.card_type}`}
+                    {allocating.card_type && `, ${allocating.card_type}`}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] text-gray-500 uppercase tracking-wider">Target</p>
-                  <p className="text-lg font-bold text-gold tabular-nums">
+                  <p className="text-xs text-gray-400">Target</p>
+                  <p className="num text-3xl text-gold leading-none mt-0.5">
                     {formatCurrency(target)}
                   </p>
                 </div>
@@ -362,66 +357,70 @@ export default function PendingAllocator({ sessionId, products, onAllocated }: P
 
               {/* Running total + delta */}
               <div
-                className={`rounded-xl border px-3 py-2 mb-3 flex items-center justify-between transition-colors ${
+                className={`rounded-key border px-3.5 py-2.5 mb-3 flex items-center justify-between transition-colors ${
                   matches
-                    ? 'border-green-500/30 bg-green-500/10'
+                    ? 'border-emerald-400/40 bg-emerald-400/10'
                     : delta < 0
-                      ? 'border-orange-500/25 bg-orange-500/8'
-                      : 'border-red-500/25 bg-red-500/8'
+                      ? 'border-orange-400/30 bg-orange-400/10'
+                      : 'border-red-400/30 bg-red-400/10'
                 }`}
               >
-                <span className="text-[11px] text-gray-400">
-                  {matches ? 'Totals match — ready to record' : delta < 0 ? `Short by ${formatCurrency(-delta)}` : `Over by ${formatCurrency(delta)}`}
+                <span className="text-sm font-medium text-gray-200">
+                  {matches ? 'Totals match, ready to record' : delta < 0 ? `Short by ${formatCurrency(-delta)}` : `Over by ${formatCurrency(delta)}`}
                 </span>
-                <span className={`text-sm font-bold tabular-nums ${matches ? 'text-green-400' : delta < 0 ? 'text-orange-400' : 'text-red-400'}`}>
+                <span className={`num text-lg ${matches ? 'text-emerald-300' : delta < 0 ? 'text-orange-300' : 'text-red-300'}`}>
                   {formatCurrency(cartTotal.value)}{matches ? ' ✓' : ''}
                 </span>
               </div>
 
-              {/* Cart lines — selected products. flex-shrink-0 so the product
+              {/* Cart lines, selected products. flex-shrink-0 so the product
                   grid's flex-1 below doesn't squeeze this section out. */}
               {cartTotal.lineCount > 0 && (
                 <div className="flex-shrink-0 mb-3">
-                  <p className="text-[10px] text-gray-500 uppercase tracking-wider mb-1.5">
-                    Selected · {cartTotal.lineCount} line{cartTotal.lineCount === 1 ? '' : 's'} · {cartTotal.units} item{cartTotal.units === 1 ? '' : 's'}
+                  <p className="text-xs font-medium text-gray-400 mb-1.5">
+                    Selected, {cartTotal.lineCount} line{cartTotal.lineCount === 1 ? '' : 's'}, {cartTotal.units} item{cartTotal.units === 1 ? '' : 's'}
                   </p>
-                  <div className="space-y-1.5 max-h-64 overflow-y-auto -mx-1 px-1">
+                  <div className="max-h-64 overflow-y-auto rounded-key border border-line bg-ink-900/50 divide-y divide-line">
                     {Object.entries(cart).map(([pid, item]) => {
                       const product = products.find(p => p.id === pid);
                       if (!product) return null;
                       return (
-                        <div key={pid} className="card !p-2 flex items-center gap-2">
-                          <span className="text-xs text-white flex-1 min-w-0 truncate">{product.name}</span>
+                        <div key={pid} className="p-2 flex flex-wrap sm:flex-nowrap items-center gap-x-2 gap-y-1.5">
+                          <span className="text-sm font-semibold text-white basis-full sm:basis-0 sm:flex-1 min-w-0 truncate px-1">{product.name}</span>
                           <div className="flex items-center gap-1 flex-shrink-0">
                             <button
                               onClick={() => decrementCart(pid)}
-                              className="btn-outline !px-1.5 !py-0.5 text-xs"
-                            >-</button>
+                              className="w-9 h-9 rounded-lg bg-ink-700 border border-line text-gray-200 text-lg font-bold leading-none"
+                              aria-label={`One fewer ${product.name}`}
+                            >−</button>
                             <input
                               type="number"
                               value={item.quantity}
                               onChange={e => setQty(pid, Math.max(0, parseInt(e.target.value) || 0))}
-                              className="w-10 text-center text-xs"
+                              className="w-11 h-9 !px-1 text-center text-sm font-bold"
+                              aria-label={`${product.name} quantity`}
                               min="0"
                             />
                             <button
                               onClick={() => addToCart(product)}
-                              className="btn-outline !px-1.5 !py-0.5 text-xs"
+                              className="w-9 h-9 rounded-lg bg-ink-700 border border-line text-gray-200 text-lg font-bold leading-none"
+                              aria-label={`One more ${product.name}`}
                             >+</button>
                           </div>
-                          <span className="text-[10px] text-gray-500 flex-shrink-0">×</span>
-                          <div className="relative w-16 flex-shrink-0">
-                            <span className="absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] text-gray-500 pointer-events-none">£</span>
+                          <span className="text-xs text-gray-500 flex-shrink-0">×</span>
+                          <div className="relative w-[4.5rem] flex-shrink-0">
+                            <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-gray-400 pointer-events-none">£</span>
                             <input
                               type="number"
                               value={item.price}
                               onChange={e => setPrice(pid, parseFloat(e.target.value) || 0)}
-                              className="w-full !pl-4 !pr-1 text-xs"
+                              className="w-full h-9 !pl-5 !pr-1 text-sm font-bold"
+                              aria-label={`${product.name} price`}
                               step="0.01"
                               min="0"
                             />
                           </div>
-                          <span className="text-xs text-gold font-semibold w-14 text-right tabular-nums flex-shrink-0">
+                          <span className="num text-sm text-gold flex-1 sm:flex-none sm:w-16 text-right flex-shrink-0">
                             {formatCurrency(item.quantity * item.price)}
                           </span>
                         </div>
@@ -438,30 +437,30 @@ export default function PendingAllocator({ sessionId, products, onAllocated }: P
                   placeholder="Search products to add..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  className="w-full text-sm"
+                  className="w-full h-11 text-[15px]"
                 />
               </div>
               <div className="flex-1 overflow-y-auto -mx-1 px-1">
                 {Object.entries(productCategories).map(([cat, prods]) => (
                   <div key={cat} className="mb-3">
-                    <p className="section-title text-gray-600 mb-1.5">{cat}</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                    <p className="text-sm font-bold text-gray-300 mb-1.5">{cat}</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {prods.map(p => {
                         const inCart = cart[p.id]?.quantity ?? 0;
                         return (
                           <button
                             key={p.id}
                             onClick={() => addToCart(p)}
-                            className={`text-left p-2 rounded-lg border transition-all ${
+                            className={`text-left px-3 py-2.5 rounded-key border ${
                               inCart > 0
-                                ? 'bg-gold/10 border-gold/40'
-                                : 'bg-white/[0.02] border-white/[0.05] hover:bg-white/[0.04] hover:border-white/10'
+                                ? 'bg-gold/15 border-gold/60'
+                                : 'bg-ink-700/60 border-line hover:border-cobalt-light/50'
                             }`}
                           >
-                            <p className="text-[11px] text-white font-medium truncate">{p.name}</p>
-                            <p className="text-[10px] text-gold">
+                            <p className="text-sm text-white font-semibold truncate">{p.name}</p>
+                            <p className="text-xs text-gold font-bold tabular-nums mt-0.5">
                               {formatCurrency(parseFloat(String(p.default_price)))}
-                              {inCart > 0 && <span className="text-gray-400"> · ×{inCart}</span>}
+                              {inCart > 0 && <span className="text-white ml-1.5">×{inCart}</span>}
                             </p>
                           </button>
                         );
@@ -470,27 +469,27 @@ export default function PendingAllocator({ sessionId, products, onAllocated }: P
                   </div>
                 ))}
                 {Object.keys(productCategories).length === 0 && (
-                  <p className="text-center text-xs text-gray-500 py-4">
+                  <p className="text-sm text-gray-400 py-4">
                     No products match "{search}"
                   </p>
                 )}
               </div>
 
-              {error && <p className="text-xs text-red-400 mt-2">{error}</p>}
+              {error && <p className="text-sm text-red-300 mt-2">{error}</p>}
 
               {/* Actions */}
-              <div className="flex gap-2 mt-3 pt-3 border-t border-white/[0.06]">
+              <div className="flex gap-2 mt-3 pt-3 border-t border-line">
                 <button
                   onClick={cancelAllocating}
                   disabled={submitting}
-                  className="btn-outline flex-1 disabled:opacity-50"
+                  className="btn-outline flex-1 h-12 !py-0 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={submitAllocation}
                   disabled={submitting || !matches}
-                  className="btn-gold flex-[2] disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="btn-gold flex-[2] h-12 !py-0 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {submitting ? 'Recording…' : matches ? `Record ${cartTotal.lineCount} sale${cartTotal.lineCount === 1 ? '' : 's'}` : 'Match the total first'}
                 </button>

@@ -44,7 +44,7 @@ export function clusterSessions(sessions: Session[]): SessionCluster[] {
     clusters.push(cluster);
   }
 
-  // A "group" of one is just a stall — drop the group chrome.
+  // A "group" of one is just a stall, drop the group chrome.
   for (const c of clusters) {
     if (c.group && c.sessions.length < 2) c.group = null;
   }

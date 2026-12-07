@@ -19,7 +19,7 @@ const CHANNELS: { value: ExpenseChannel; label: string }[] = [
 ];
 
 const inputCls =
-  'w-full h-11 rounded-lg bg-white/[0.04] border border-white/[0.08] px-3 text-sm text-white ' +
+  'w-full h-11 rounded-lg bg-ink-700/50 border border-line px-3 text-sm text-white ' +
   'focus:border-gold/50 focus:outline-none focus:ring-1 focus:ring-gold/30 placeholder:text-gray-600';
 
 // Add/edit a single expense, or create a recurring monthly template.
@@ -121,7 +121,7 @@ export default function ExpenseForm({ categories, editing, defaultMonth, onClose
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] bg-ink-950/75"
         onClick={onClose}
       />
       <motion.form
@@ -132,22 +132,22 @@ export default function ExpenseForm({ categories, editing, defaultMonth, onClose
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 380, damping: 40 }}
         className="fixed z-[80] inset-x-0 bottom-0 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:bottom-auto md:top-1/2 md:-translate-y-1/2
-          bg-card border border-white/[0.08] rounded-t-2xl md:rounded-2xl shadow-glass
+          glass rounded-t-sheet md:rounded-sheet
           max-h-[90vh] overflow-y-auto md:w-[28rem] p-5 space-y-3.5"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.25rem)' }}
       >
         <div className="md:hidden w-10 h-1 rounded-full bg-white/15 mx-auto -mt-2.5 mb-1" />
-        <h3 className="font-display text-xl font-semibold text-white">
+        <h3 className="font-display text-xl font-bold text-white">
           {editing ? 'Edit expense' : 'Add expense'}
         </h3>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-[11px] text-gray-500">Date</span>
+            <span className="text-xs text-gray-500">Date</span>
             <input type="date" value={form.date} onChange={(e) => set('date', e.target.value)} className={inputCls} required />
           </label>
           <label className="block">
-            <span className="text-[11px] text-gray-500">Amount (£)</span>
+            <span className="text-xs text-gray-500">Amount (£)</span>
             <input
               type="number" step="0.01" min="0" inputMode="decimal" placeholder="0.00"
               value={form.amount} onChange={(e) => set('amount', e.target.value)} className={inputCls} required
@@ -157,11 +157,11 @@ export default function ExpenseForm({ categories, editing, defaultMonth, onClose
 
         <div className="block">
           <div className="flex items-baseline justify-between">
-            <span className="text-[11px] text-gray-500">Category</span>
+            <span className="text-xs text-gray-500">Category</span>
             <button
               type="button"
               onClick={() => setNewCategory(newCategory === null ? '' : null)}
-              className="text-[11px] text-gold hover:text-gold-light"
+              className="text-xs text-gold hover:text-gold-light"
             >
               {newCategory === null ? '+ New category' : 'Cancel'}
             </button>
@@ -194,7 +194,7 @@ export default function ExpenseForm({ categories, editing, defaultMonth, onClose
         </div>
 
         <label className="block">
-          <span className="text-[11px] text-gray-500">Description</span>
+          <span className="text-xs text-gray-500">Description</span>
           <input
             value={form.description} onChange={(e) => set('description', e.target.value)}
             placeholder="e.g. PLA Silk 1kg ×2" className={inputCls} required
@@ -203,23 +203,23 @@ export default function ExpenseForm({ categories, editing, defaultMonth, onClose
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-[11px] text-gray-500">Supplier / vendor</span>
+            <span className="text-xs text-gray-500">Supplier / vendor</span>
             <input value={form.vendor} onChange={(e) => set('vendor', e.target.value)} placeholder="Optional" className={inputCls} />
           </label>
           <label className="block">
-            <span className="text-[11px] text-gray-500">Receipt ref</span>
+            <span className="text-xs text-gray-500">Receipt ref</span>
             <input value={form.receipt_ref} onChange={(e) => set('receipt_ref', e.target.value)} placeholder="Optional" className={inputCls} />
           </label>
         </div>
 
         <div>
-          <span className="text-[11px] text-gray-500">Channel</span>
-          <div className="flex rounded-xl bg-white/[0.04] p-1 gap-1 mt-1">
+          <span className="text-xs text-gray-500">Channel</span>
+          <div className="flex rounded-xl bg-ink-700/50 p-1 gap-1 mt-1">
             {CHANNELS.map((ch) => (
               <button
                 type="button" key={ch.value}
                 onClick={() => set('channel', ch.value)}
-                className={`flex-1 py-2 rounded-lg text-[11px] font-medium transition-colors
+                className={`flex-1 py-2 rounded-lg text-xs font-medium transition-colors
                   ${form.channel === ch.value ? 'bg-gradient-gold text-navy' : 'text-gray-400 hover:text-gray-200'}`}
               >
                 {ch.label}
@@ -233,7 +233,7 @@ export default function ExpenseForm({ categories, editing, defaultMonth, onClose
             <input
               type="checkbox" checked={form.is_asset}
               onChange={(e) => set('is_asset', e.target.checked)}
-              className="accent-[#d4a843] w-4 h-4"
+              className="accent-[#f2b33d] w-4 h-4"
             />
             One-off asset
           </label>
@@ -242,15 +242,15 @@ export default function ExpenseForm({ categories, editing, defaultMonth, onClose
               <input
                 type="checkbox" checked={form.recurring}
                 onChange={(e) => set('recurring', e.target.checked)}
-                className="accent-[#d4a843] w-4 h-4"
+                className="accent-[#f2b33d] w-4 h-4"
               />
               Repeats monthly
             </label>
           )}
         </div>
         {form.recurring && !editing && (
-          <p className="text-[11px] text-gray-500 -mt-1">
-            Creates a recurring template — an instance lands in every month automatically from{' '}
+          <p className="text-xs text-gray-500 -mt-1">
+            Creates a recurring template: an instance lands in every month automatically from{' '}
             {form.date} onward, on day {Math.min(28, new Date(form.date + 'T00:00:00').getDate())}.
           </p>
         )}

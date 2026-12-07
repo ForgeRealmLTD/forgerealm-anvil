@@ -2,27 +2,7 @@ import { motion } from 'framer-motion';
 import { useSessions } from '../contexts/SessionsContext';
 import { formatCurrency } from '../utils/currency';
 import PageTransition from '../components/PageTransition';
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
-const brandStyle = {
-  backgroundImage: 'linear-gradient(135deg, #d4a843, #e4c373)',
-  WebkitBackgroundClip: 'text',
-  WebkitTextFillColor: 'transparent',
-  backgroundClip: 'text',
-  fontFamily: "'Sora', sans-serif",
-} as const;
+import AnimatedNumber from '../components/ui/AnimatedNumber';
 
 export default function Welcome() {
   const { sessions, loading } = useSessions();
@@ -33,46 +13,52 @@ export default function Welcome() {
 
   return (
     <PageTransition>
-      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-3.5rem)] md:min-h-screen px-6">
-        <motion.div
-          className="text-center max-w-lg"
-          variants={container}
-          initial="hidden"
-          animate="show"
-        >
+      <div className="flex flex-col justify-center min-h-[calc(100vh-3.5rem)] px-6 md:px-14 py-10">
+        <div className="w-full max-w-3xl">
           {/* Branding */}
-          <motion.div variants={item} className="mb-10">
-            <motion.div
-              className="inline-block mb-6"
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              <img
-                src="/logo.png"
-                alt="ForgeRealm"
-                className="w-24 h-24 mx-auto rounded-2xl object-cover"
-                style={{ boxShadow: '0 0 30px rgba(212, 168, 67, 0.2)' }}
-              />
-            </motion.div>
-            <h1 className="text-5xl font-bold mb-3" style={brandStyle}>
-              ForgeRealm
-            </h1>
-            <p className="text-gray-500 text-lg tracking-wide">Point of Sale</p>
-          </motion.div>
+          <div className="flex items-center gap-5 mb-10 md:mb-14">
+            <img
+              src="/logo.png"
+              alt="ForgeRealm"
+              className="w-20 h-20 md:w-28 md:h-28 rounded-sheet object-cover ring-1 ring-line-strong shadow-float shrink-0"
+            />
+            <div>
+              <h1 className="font-display text-4xl md:text-6xl font-extrabold text-white leading-[0.95]">
+                ForgeRealm
+              </h1>
+              <p className="text-gray-400 text-lg md:text-xl mt-2">Point of Sale</p>
+            </div>
+          </div>
 
-          {/* Stats */}
+          {/* Stats: one headline figure, two supporting counts */}
           {!loading && sessions.length > 0 && (
-            <motion.div variants={item} className="grid grid-cols-3 gap-4 mb-10">
-              <StatCard label="Revenue" value={formatCurrency(totalRevenue)} accent="gold" />
-              <StatCard label="Units Sold" value={String(totalUnits)} accent="white" />
-              <StatCard label="Active" value={String(activeSessions)} accent="green" />
-            </motion.div>
+            <div className="flex flex-wrap items-end gap-x-12 gap-y-6 mb-10 md:mb-14">
+              <div>
+                <p className="text-sm font-medium text-gray-400 mb-1">Revenue</p>
+                <AnimatedNumber
+                  value={totalRevenue}
+                  format={formatCurrency}
+                  className="num block text-5xl md:text-7xl font-extrabold text-gold leading-none"
+                />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-400 mb-1">Units Sold</p>
+                <p className="num text-3xl md:text-4xl font-bold text-white leading-none">{String(totalUnits)}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-400 mb-1">Active</p>
+                <p className="num text-3xl md:text-4xl font-bold text-green-400 leading-none flex items-center gap-2.5">
+                  {String(activeSessions)}
+                  {activeSessions > 0 && <span className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse" />}
+                </p>
+              </div>
+            </div>
           )}
 
           {/* Prompt */}
-          <motion.div variants={item} className="text-gray-500">
+          <div className="text-gray-400 max-w-md">
             {loading ? (
-              <div className="flex items-center justify-center gap-3">
+              <div className="flex items-center gap-3">
                 <motion.div
                   className="w-2 h-2 rounded-full bg-gold"
                   animate={{ scale: [1, 1.5, 1], opacity: [0.5, 1, 0.5] }}
@@ -82,42 +68,17 @@ export default function Welcome() {
               </div>
             ) : sessions.length === 0 ? (
               <>
-                <p className="text-lg text-gray-400 mb-2">Welcome to ForgeRealm Anvil</p>
-                <p className="text-sm text-gray-500/80 leading-relaxed">
+                <p className="text-lg text-gray-200 mb-2">Welcome to ForgeRealm Anvil</p>
+                <p className="text-base leading-relaxed">
                   Create your stall session from the sidebar to start tracking sales.
                 </p>
               </>
             ) : (
-              <p className="text-sm text-gray-500/80">Select a session from the sidebar, or create a new one.</p>
+              <p className="text-base">Select a session from the sidebar, or create a new one.</p>
             )}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </PageTransition>
-  );
-}
-
-function StatCard({ label, value, accent }: { label: string; value: string; accent: 'gold' | 'white' | 'green' }) {
-  const colorMap = {
-    gold: 'text-gold',
-    white: 'text-white',
-    green: 'text-green-400',
-  };
-  const glowStyle = {
-    gold: { boxShadow: '0 0 10px rgba(212, 168, 67, 0.1)' },
-    white: {},
-    green: { boxShadow: '0 0 10px rgba(74, 222, 128, 0.2)' },
-  };
-
-  return (
-    <motion.div
-      className="stat-card"
-      style={glowStyle[accent]}
-      whileHover={{ scale: 1.03, y: -2 }}
-      transition={{ duration: 0.2 }}
-    >
-      <p className="text-gray-500 text-xs mb-1.5 relative">{label}</p>
-      <p className={`text-xl font-bold ${colorMap[accent]} relative`}>{value}</p>
-    </motion.div>
   );
 }

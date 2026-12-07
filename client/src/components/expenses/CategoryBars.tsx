@@ -17,59 +17,61 @@ export default function CategoryBars({ summary, monthName, prevMonthName }: Cate
 
   if (withSpend.length === 0) {
     return (
-      <p className="text-sm text-gray-500 py-6 text-center">
+      <p className="text-sm text-gray-400 py-6">
         Nothing recorded for {monthName} or {prevMonthName} yet.
       </p>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4 text-[11px] text-gray-500">
+    <div className="space-y-5">
+      <div className="flex items-center gap-5 text-xs font-medium text-gray-300">
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-2 rounded-sm bg-gradient-gold inline-block" /> {monthName}
+          <span className="w-4 h-2.5 rounded-sm bar-fill inline-block" /> {monthName}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-3 h-2 rounded-sm bg-white/[0.12] inline-block" /> {prevMonthName}
+          <span className="w-4 h-2.5 rounded-sm bar-fill-quiet inline-block" /> {prevMonthName}
         </span>
       </div>
       {withSpend.map((c, i) => {
         const delta = c.this_month - c.last_month;
         return (
           <div key={c.id}>
-            <div className="flex items-baseline justify-between mb-1">
-              <span className="text-xs text-gray-300">{c.name}</span>
+            <div className="flex items-baseline justify-between mb-1.5">
+              <span className="text-sm font-semibold text-gray-100">{c.name}</span>
               <span
-                className={`text-[11px] tabular-nums font-medium
-                  ${delta === 0 ? 'text-gray-600' : delta < 0 ? 'text-emerald-300' : 'text-gold'}`}
+                className={`text-xs tabular-nums font-medium
+                  ${delta === 0 ? 'text-gray-500' : delta < 0 ? 'text-emerald-300' : 'text-gold'}`}
               >
                 {delta === 0 ? '±0' : `${delta < 0 ? '−' : '+'}${formatCurrency(Math.abs(delta))}`}
               </span>
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <div className="flex-1 h-4 rounded bg-white/[0.02] overflow-hidden">
+                <div className="flex-1 h-5 rounded-md bar-track overflow-hidden">
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${(c.this_month / max) * 100}%` }}
-                    transition={{ delay: i * 0.04, duration: 0.5, ease: 'easeOut' }}
-                    className="h-full rounded bg-gradient-gold"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: i * 0.03, duration: 0.45, ease: [0.2, 0.9, 0.25, 1] }}
+                    className="h-full rounded-md bar-fill origin-left"
+                    style={{ width: `${(c.this_month / max) * 100}%` }}
                   />
                 </div>
-                <span className="w-16 text-right text-xs tabular-nums text-gray-200">
+                <span className="w-20 text-right text-sm num text-white">
                   {formatCurrency(c.this_month)}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="flex-1 h-4 rounded bg-white/[0.02] overflow-hidden">
+                <div className="flex-1 h-2.5 rounded bar-track overflow-hidden">
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${(c.last_month / max) * 100}%` }}
-                    transition={{ delay: i * 0.04 + 0.08, duration: 0.5, ease: 'easeOut' }}
-                    className="h-full rounded bg-white/[0.12]"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: i * 0.03 + 0.06, duration: 0.45, ease: [0.2, 0.9, 0.25, 1] }}
+                    className="h-full rounded bar-fill-quiet origin-left"
+                    style={{ width: `${(c.last_month / max) * 100}%` }}
                   />
                 </div>
-                <span className="w-16 text-right text-xs tabular-nums text-gray-500">
+                <span className="w-20 text-right text-xs tabular-nums text-gray-400">
                   {formatCurrency(c.last_month)}
                 </span>
               </div>

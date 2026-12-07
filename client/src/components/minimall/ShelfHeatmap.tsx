@@ -63,7 +63,7 @@ function summarise(values: (number | null)[], metric: Metric): string | null {
 }
 
 // The MM12 shelf drawn as a shelf. Each slot is coloured on the navy→amber
-// ramp by whichever metric is selected — sales data is the point, but stock
+// ramp by whichever metric is selected, sales data is the point, but stock
 // keeps the grid useful before a month has ever been closed.
 export default function ShelfHeatmap({ slots, products, monthName, onSelect }: ShelfHeatmapProps) {
   const [metric, setMetric] = useState<Metric>('sold');
@@ -92,7 +92,7 @@ export default function ShelfHeatmap({ slots, products, monthName, onSelect }: S
     return m;
   }, [slots, byProduct, metric]);
 
-  // A ramp across zeroes is a lie — fall back to flat cells and say why.
+  // A ramp across zeroes is a lie, fall back to flat cells and say why.
   const hasSpread = max > 0;
   const active = METRICS.find((m) => m.key === metric)!;
 
@@ -103,26 +103,35 @@ export default function ShelfHeatmap({ slots, products, monthName, onSelect }: S
       {/* Header + metric switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="font-display text-lg font-semibold text-white">The shelf</h2>
-          <p className="text-[11px] text-gray-500">
-            {active.caption} · {monthName}
+          <h2 className="font-display text-lg font-bold text-white">The shelf</h2>
+          <p className="text-sm text-gray-400">
+            {active.caption}, {monthName}
           </p>
         </div>
-        <div className="flex rounded-xl bg-white/[0.04] p-1 gap-0.5 w-full sm:w-auto">
+        <div className="seg flex w-full sm:w-auto" role="tablist" aria-label="Shelf metric">
           {METRICS.map((m) => (
             <button
               key={m.key}
+              role="tab"
+              aria-selected={metric === m.key}
               onClick={() => setMetric(m.key)}
-              className={`flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap
-                ${metric === m.key ? 'bg-gradient-gold text-navy' : 'text-gray-400 hover:text-gray-200'}`}
+              className={`relative flex-1 sm:flex-none px-3.5 h-10 sm:h-9 rounded-[0.625rem] text-sm font-bold whitespace-nowrap
+                ${metric === m.key ? 'text-ink-950' : 'text-gray-300 hover:text-white'}`}
             >
-              {m.short}
+              {metric === m.key && (
+                <motion.span
+                  layoutId="shelf-metric-pill"
+                  className="seg-on absolute inset-0 rounded-[0.625rem]"
+                  transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.8 }}
+                />
+              )}
+              <span className="relative">{m.short}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {tiers.map(([tier, tierSlots], tierIdx) => {
           const tierValues = tierSlots.map((s) =>
             valueOf(s.product_id ? byProduct.get(s.product_id) : undefined, metric)
@@ -131,15 +140,15 @@ export default function ShelfHeatmap({ slots, products, monthName, onSelect }: S
 
           return (
             <div key={tier}>
-              <div className="flex items-baseline justify-between mb-1 px-0.5">
+              <div className="flex items-baseline justify-between mb-1.5 px-0.5">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[10px] uppercase tracking-widest text-gray-500 font-medium">
+                  <span className="text-sm text-gray-200 font-bold">
                     Tier {tier}
                   </span>
-                  <span className="text-[10px] text-gray-600">{TIER_LABELS[tier] || ''}</span>
+                  <span className="text-xs text-gray-400">{TIER_LABELS[tier] || ''}</span>
                 </div>
                 {tierTotal && (
-                  <span className="text-[10px] tabular-nums text-gray-400 font-medium">{tierTotal}</span>
+                  <span className="text-xs tabular-nums text-gray-300 font-semibold">{tierTotal}</span>
                 )}
               </div>
 
@@ -167,30 +176,30 @@ export default function ShelfHeatmap({ slots, products, monthName, onSelect }: S
                         onClick={() => row && onSelect?.(row)}
                         disabled={!row}
                         title={slot.product_name || undefined}
-                        className={`relative w-[104px] md:w-auto h-[86px] rounded-lg border text-left p-2 overflow-hidden transition-all duration-150
-                          ${empty ? 'border-dashed border-white/[0.08]' : 'border-white/[0.06]'}
-                          ${row ? 'active:scale-95 md:hover:ring-1 md:hover:ring-gold/50 md:hover:border-gold/30 cursor-pointer' : 'cursor-default'}`}
+                        className={`relative w-[116px] md:w-auto h-24 rounded-xl border text-left p-2 overflow-hidden flex flex-col
+                          ${empty ? 'border-dashed border-line-strong' : 'border-transparent'}
+                          ${row ? 'md:hover:ring-2 md:hover:ring-ice/70 cursor-pointer' : 'cursor-default'}`}
                         style={{
                           backgroundColor: empty
                             ? 'transparent'
                             : dead
-                              ? '#151d2b'
+                              ? '#0e182d'
                               : lit
                                 ? heatColor(t)
-                                : '#0f1d32',
+                                : '#162342',
                         }}
                       >
                         <div className="flex items-start justify-between gap-1">
                           <span
-                            className="text-[9px] font-mono tracking-tight"
-                            style={{ color: empty || dead ? 'rgba(255,255,255,0.3)' : lit ? fg : 'rgba(255,255,255,0.4)' }}
+                            className="text-2xs tabular-nums font-semibold leading-none"
+                            style={{ color: empty || dead ? 'rgba(194,206,230,0.55)' : lit ? fg : 'rgba(194,206,230,0.7)', opacity: lit ? 0.8 : 1 }}
                           >
                             {slot.bay_code}
                           </span>
                           {row?.flag && (
                             <span
-                              className={`w-1.5 h-1.5 rounded-full shrink-0 mt-0.5 ${
-                                row.flag === 'restock' ? 'bg-gold' : 'bg-red-400'
+                              className={`w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-ink-950/70 ${
+                                row.flag === 'restock' ? 'bg-ice' : 'bg-red-400'
                               }`}
                               title={row.flag === 'restock' ? 'Needs restocking' : 'Needs printing'}
                             />
@@ -198,27 +207,27 @@ export default function ShelfHeatmap({ slots, products, monthName, onSelect }: S
                         </div>
 
                         {empty ? (
-                          <span className="block text-[10px] text-gray-600 mt-2">Empty bay</span>
+                          <span className="block text-xs text-gray-500 mt-2">Empty bay</span>
                         ) : (
                           <>
                             <span
-                              className="block text-[10.5px] font-medium leading-[1.25] mt-1 line-clamp-2"
-                              style={{ color: dead ? 'rgba(255,255,255,0.4)' : fg }}
+                              className="block text-xs font-semibold leading-[1.2] mt-1.5 line-clamp-2"
+                              style={{ color: dead ? 'rgba(194,206,230,0.6)' : fg }}
                             >
                               {slot.product_name}
                             </span>
-                            <div className="absolute bottom-1.5 left-2 right-2 flex items-end justify-between gap-1">
+                            <div className="mt-auto flex items-end justify-between gap-1">
                               <span
-                                className="text-[9px] tabular-nums"
-                                style={{ color: lit ? fg : 'rgba(255,255,255,0.3)', opacity: lit ? 0.75 : 1 }}
+                                className="text-2xs tabular-nums font-medium leading-none"
+                                style={{ color: lit ? fg : 'rgba(194,206,230,0.6)', opacity: lit ? 0.8 : 1 }}
                               >
                                 {slot.price !== null ? `£${slot.price}` : ''}
                               </span>
                               <span
-                                className="font-display text-base font-semibold tabular-nums leading-none"
-                                style={{ color: dead ? 'rgba(255,255,255,0.3)' : fg }}
+                                className="num text-lg leading-none"
+                                style={{ color: dead ? 'rgba(194,206,230,0.5)' : fg }}
                               >
-                                {dead ? '—' : formatValue(v, metric)}
+                                {dead ? '–' : formatValue(v, metric)}
                               </span>
                             </div>
                           </>
@@ -229,7 +238,8 @@ export default function ShelfHeatmap({ slots, products, monthName, onSelect }: S
                 </div>
               </div>
 
-              <div className="h-1 rounded-full bg-gradient-to-r from-white/[0.03] via-gold/20 to-white/[0.03]" />
+              {/* The shelf board itself */}
+              <div className="h-1.5 mt-1 rounded-sm bg-ink-600" />
             </div>
           );
         })}
@@ -238,21 +248,21 @@ export default function ShelfHeatmap({ slots, products, monthName, onSelect }: S
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
         {hasSpread ? (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] text-gray-500">{formatValue(0, metric)}</span>
+            <span className="text-2xs text-gray-500">{formatValue(0, metric)}</span>
             <div
-              className="h-2 w-28 rounded-full"
-              style={{ background: `linear-gradient(90deg, ${heatColor(0)}, ${heatColor(1)})` }}
+              className="h-2.5 w-36 rounded-full"
+              style={{ background: `linear-gradient(90deg, ${heatColor(0)}, ${heatColor(0.25)}, ${heatColor(0.5)}, ${heatColor(0.75)}, ${heatColor(1)})` }}
             />
-            <span className="text-[10px] text-gray-500">{formatValue(max, metric)}</span>
+            <span className="text-2xs text-gray-500">{formatValue(max, metric)}</span>
           </div>
         ) : (
-          <span className="text-[10px] text-gray-500">
+          <span className="text-2xs text-gray-500">
             {metric === 'stock'
-              ? 'No stock on display yet — tap a bay to enter counts.'
+              ? 'No stock on display yet. Tap a bay to enter counts.'
               : `No ${active.caption.toLowerCase()} for ${monthName} yet. Try Stock, or open a cycle and enter counts.`}
           </span>
         )}
-        <span className="text-[10px] text-gray-600">Tap a slot for detail &amp; restock</span>
+        <span className="text-xs text-gray-400">Tap a slot for detail &amp; restock</span>
       </div>
     </div>
   );

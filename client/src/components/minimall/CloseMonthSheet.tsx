@@ -50,7 +50,7 @@ export default function CloseMonthSheet({ month, monthName, products, onClose, o
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] bg-ink-950/75"
         onClick={onClose}
       />
       <motion.div
@@ -60,19 +60,19 @@ export default function CloseMonthSheet({ month, monthName, products, onClose, o
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 380, damping: 40 }}
         className="fixed z-[80] inset-x-0 bottom-0 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:bottom-8
-          bg-card border border-white/[0.08] rounded-t-2xl md:rounded-2xl shadow-glass
+          glass rounded-t-sheet md:rounded-sheet
           max-h-[90vh] md:w-[34rem] flex flex-col"
       >
         <div className="md:hidden w-10 h-1 rounded-full bg-white/15 mx-auto mt-2.5" />
         <div className="p-5 pb-3">
-          <h3 className="font-display text-xl font-semibold text-white">Close {monthName}</h3>
+          <h3 className="font-display text-xl font-bold text-white">Close {monthName}</h3>
           <p className="text-xs text-gray-500 mt-1">
             Enter the closing count for each bay. Units sold this month are derived from these
             numbers, and they become the live stock going forward.
           </p>
         </div>
         <div className="flex-1 overflow-y-auto px-5 space-y-1.5">
-          <div className="grid grid-cols-[1fr_4.5rem_4.5rem] gap-2 text-[10px] uppercase tracking-widest text-gray-500 pb-1 sticky top-0 bg-card">
+          <div className="grid grid-cols-[1fr_4.5rem_4.5rem] gap-2 text-2xs text-gray-500 pb-1 sticky top-0 bg-card">
             <span>Product</span>
             <span className="text-center">Display</span>
             <span className="text-center">Back</span>
@@ -81,7 +81,7 @@ export default function CloseMonthSheet({ month, monthName, products, onClose, o
             <div key={p.product_id} className="grid grid-cols-[1fr_4.5rem_4.5rem] gap-2 items-center">
               <div className="min-w-0">
                 <span className="block text-xs text-gray-300 truncate">{p.name}</span>
-                <span className="block text-[10px] font-mono text-gray-600">{p.bay_code}</span>
+                <span className="block text-2xs tabular-nums text-gray-600">{p.bay_code}</span>
               </div>
               {(['display', 'back'] as const).map((field) => (
                 <input
@@ -96,7 +96,7 @@ export default function CloseMonthSheet({ month, monthName, products, onClose, o
                       [p.product_id]: { ...c[p.product_id], [field]: e.target.value },
                     }))
                   }
-                  className="h-11 rounded-lg bg-white/[0.04] border border-white/[0.08] text-center text-sm text-white
+                  className="h-11 rounded-lg bg-ink-700/50 border border-line text-center text-sm text-white
                     focus:border-gold/50 focus:outline-none focus:ring-1 focus:ring-gold/30 tabular-nums"
                 />
               ))}

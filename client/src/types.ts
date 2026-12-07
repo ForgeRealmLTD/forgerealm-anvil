@@ -109,7 +109,7 @@ export interface GlobalStockItem {
   product_category: string | null;
   default_price: number;
   quantity: number;
-  // False for products you've never stocked — they sell without a cap and
+  // False for products you've never stocked, they sell without a cap and
   // show no "left" badge, exactly as before stock tracking existed.
   tracked: boolean;
 }

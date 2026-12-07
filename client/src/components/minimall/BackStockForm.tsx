@@ -19,10 +19,10 @@ interface BackStockFormProps {
 }
 
 const inputCls =
-  'w-full h-11 rounded-lg bg-white/[0.04] border border-white/[0.08] px-3 text-sm text-white ' +
+  'w-full h-11 rounded-lg bg-ink-700/50 border border-line px-3 text-sm text-white ' +
   'focus:border-gold/50 focus:outline-none focus:ring-1 focus:ring-gold/30 placeholder:text-gray-600';
 
-const labelCls = 'text-[11px] text-gray-500';
+const labelCls = 'text-xs text-gray-500';
 
 // Putting stock into the back of the store. Two ways in, because they answer
 // different questions: units that have just arrived get added to what's there,
@@ -106,7 +106,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] bg-ink-950/75"
         onClick={onClose}
       />
       <motion.div
@@ -116,7 +116,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
         exit={{ y: '100%' }}
         transition={{ type: 'spring', stiffness: 380, damping: 40 }}
         className="fixed z-[80] inset-x-0 bottom-0 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:bottom-auto md:top-1/2 md:-translate-y-1/2
-          bg-card border border-white/[0.08] rounded-t-2xl md:rounded-2xl shadow-glass
+          glass rounded-t-sheet md:rounded-sheet
           max-h-[92vh] overflow-y-auto md:w-[28rem]"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 1.25rem)' }}
       >
@@ -124,12 +124,12 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
         <div className="p-5 space-y-3.5">
           <div className="flex items-start justify-between">
             <div>
-              <h3 className="font-display text-xl font-semibold text-white">
+              <h3 className="font-display text-xl font-bold text-white">
                 {editing ? editing.name : 'Into the back'}
               </h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5">
                 {editing
-                  ? `${editing.back_qty} in the back right now${editing.bay_code ? ` · ${editing.bay_code}` : ' · no bay yet'}`
+                  ? `${editing.back_qty} in the back right now${editing.bay_code ? `, ${editing.bay_code}` : ', no bay yet'}`
                   : 'Storage at the back of the store. No bay needed.'}
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
                 className={inputCls}
               />
               {productId && !pickerOpen && (
-                <span className="absolute right-3 top-[1.85rem] text-[10px] text-emerald-300">existing</span>
+                <span className="absolute right-3 top-[1.85rem] text-2xs text-emerald-300">existing</span>
               )}
               {pickerOpen && (
                 <div className="absolute z-10 left-0 right-0 mt-1 rounded-xl bg-card border border-white/[0.1] shadow-glass overflow-hidden">
@@ -162,7 +162,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
                       className="w-full text-left px-3 py-2.5 hover:bg-white/[0.05] flex items-center justify-between gap-2"
                     >
                       <span className="text-xs text-gray-200 truncate">{p.name}</span>
-                      <span className="text-[10px] text-gray-600 shrink-0">{p.category || '—'}</span>
+                      <span className="text-2xs text-gray-600 shrink-0">{p.category || '–'}</span>
                     </button>
                   ))}
                   {name && !exactMatch && (
@@ -174,7 +174,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
                     </button>
                   )}
                   {matches.length === 0 && !name && (
-                    <p className="px-3 py-2.5 text-[11px] text-gray-600">Start typing to search or create.</p>
+                    <p className="px-3 py-2.5 text-xs text-gray-600">Start typing to search or create.</p>
                   )}
                 </div>
               )}
@@ -201,7 +201,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
           )}
 
           {/* How the number should be read */}
-          <div className="flex rounded-xl bg-white/[0.04] p-1 gap-1">
+          <div className="flex rounded-xl bg-ink-700/50 p-1 gap-1">
             {([
               ['add', 'Arrived'],
               ['set', 'Counted'],
@@ -209,7 +209,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
               <button
                 key={m}
                 onClick={() => { setMode(m); setQty(m === 'set' ? current : 1); setError(null); }}
-                className={`flex-1 py-2 rounded-lg text-[11px] font-medium transition-colors
+                className={`flex-1 py-2 rounded-lg text-xs font-medium transition-colors
                   ${mode === m ? 'bg-gradient-gold text-navy' : 'text-gray-400 hover:text-gray-200'}`}
               >
                 {label}
@@ -226,7 +226,7 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
           <div className="flex items-center justify-center gap-5">
             <button
               onClick={() => setQty((n) => Math.max(mode === 'add' ? 1 : 0, n - 1))}
-              className="w-12 h-12 rounded-xl border border-white/[0.08] text-gray-300 text-xl active:scale-95 transition-transform"
+              className="w-12 h-12 rounded-xl border border-line text-gray-300 text-xl active:scale-95 transition-transform"
             >
               −
             </button>
@@ -239,18 +239,18 @@ export default function BackStockForm({ editing, onClose, onChanged }: BackStock
                 const n = parseInt(e.target.value, 10);
                 setQty(Number.isFinite(n) ? Math.max(0, n) : 0);
               }}
-              className="font-display text-4xl font-semibold text-white w-24 text-center tabular-nums
+              className="num text-4xl text-white w-24 text-center
                 bg-transparent border-0 focus:outline-none focus:ring-0 [appearance:textfield]
                 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <button
               onClick={() => setQty((n) => n + 1)}
-              className="w-12 h-12 rounded-xl border border-white/[0.08] text-gray-300 text-xl active:scale-95 transition-transform"
+              className="w-12 h-12 rounded-xl border border-line text-gray-300 text-xl active:scale-95 transition-transform"
             >
               +
             </button>
           </div>
-          <p className="text-[11px] text-center text-gray-500">
+          <p className="text-xs text-center text-gray-500">
             {mode === 'add'
               ? `${current} in the back → ${resulting} after this`
               : current === qty
